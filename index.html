@@ -600,7 +600,11 @@
         </div>
 
         <div class="sub-panel" style="margin-bottom:0;">
-          <div class="sub-panel-title">3. Gambar Kartu Pendukung (Opsional)</div>
+          <div class="sub-panel-title">3. Gambar Latar & Kartu Pendukung (Opsional)</div>
+          <div class="form-group" style="margin-bottom: 10px;">
+            <label for="customBgUpload">Upload Gambar Latar Belakang Sendiri</label>
+            <input type="file" id="customBgUpload" accept="image/*" onchange="handleCustomBgUpload(event)">
+          </div>
           <div class="row-2">
             <div>
               <label for="cardImg1">Kartu Gambar 1</label>
@@ -618,12 +622,7 @@
 </div>
 
 <script>
-  // =========================================================================
-  // TEMPEL OAUTH CLIENT ID DARI GOOGLE CLOUD CONSOLE DI SINI (TANPA FIREBASE)
-  // =========================================================================
   const GOOGLE_CLIENT_ID = "423132568683-j5nhd11sh0ldodt9c3h1u25nu60t4uu6.apps.googleusercontent.com";
-
-  // Scope resmi Google untuk mengakses Gemini API langsung atas nama akun Google yang login
   const GEMINI_OAUTH_SCOPE = "https://www.googleapis.com/auth/generative-language.retriever https://www.googleapis.com/auth/userinfo.email";
 
   let tokenClient = null;
@@ -697,10 +696,6 @@
   }
 
   function connectGoogleAccount() {
-    if (GOOGLE_CLIENT_ID.startsWith("TEMPEL_CLIENT_ID")) {
-      alert("Isi dulu konstanta GOOGLE_CLIENT_ID di dalam file HTML dengan OAuth Client ID dari Google Cloud Console.");
-      return;
-    }
     if (!tokenClient) {
       initGoogleOAuth();
     }
@@ -852,7 +847,6 @@
     ];
   }
 
-  // Panggil Gemini API langsung menggunakan Bearer OAuth Token Akun Google (tanpa API Key)
   async function tryGeminiAnalysisWithGoogleToken(ytUrl, rawTitle, seriesName, epSuffix, voiceInstruction, durationInstruction, extraNotes) {
     if (!hasValidToken()) return null;
 
@@ -1032,7 +1026,7 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
   }
 
   // ==========================================
-  // STUDIO THUMBNAIL PRO
+  // STUDIO THUMBNAIL PRO (AUTO REMOVE BG + CLEAN STUDIO BACKDROP)
   // ==========================================
   function applyThumbPreset(presetName) {
     activeThumbPreset = presetName;
@@ -1083,6 +1077,80 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
     if (shouldRender) renderThumbnail();
   }
 
+  function loadImageAsync(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+
+  function getPixel(data, x, y, w) {
+    const i = (y * w + x) * 4;
+    return [data[i], data[i + 1], data[i + 2]];
+  }
+
+  function removeBackgroundEdgeFloodFill(img) {
+    const c = document.createElement('canvas');
+    c.width = img.width;
+    c.height = img.height;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+
+    const imgData = ctx.getImageData(0, 0, c.width, c.height);
+    const data = imgData.data;
+    const w = c.width;
+    const h = c.height;
+
+    const samples = [];
+    for (let x = 0; x < w; x += Math.max(1, Math.floor(w / 30))) {
+      samples.push(getPixel(data, x, 2, w));
+    }
+    for (let y = 0; y < Math.floor(h * 0.75); y += Math.max(1, Math.floor(h / 30))) {
+      samples.push(getPixel(data, 2, y, w));
+      samples.push(getPixel(data, w - 3, y, w));
+    }
+
+    const visited = new Uint8Array(w * h);
+    const stack = [];
+
+    for (let x = 0; x < w; x++) stack.push([x, 0]);
+    for (let y = 0; y < h; y++) {
+      stack.push([0, y]);
+      stack.push([w - 1, y]);
+    }
+
+    const tolerance = 58;
+    while (stack.length > 0) {
+      const [cx, cy] = stack.pop();
+      if (cx < 0 || cy < 0 || cx >= w || cy >= h) continue;
+      const idx = cy * w + cx;
+      if (visited[idx]) continue;
+      visited[idx] = 1;
+
+      const pIdx = idx * 4;
+      const r = data[pIdx], g = data[pIdx + 1], b = data[pIdx + 2];
+
+      let minDist = 999;
+      for (let i = 0; i < samples.length; i++) {
+        const s = samples[i];
+        const dist = Math.sqrt((r - s[0]) ** 2 + (g - s[1]) ** 2 + (b - s[2]) ** 2);
+        if (dist < minDist) minDist = dist;
+      }
+
+      if (minDist < tolerance) {
+        data[pIdx + 3] = minDist > tolerance - 14 ? Math.floor(((minDist - (tolerance - 14)) / 14) * 255) : 0;
+        stack.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
+      }
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+    const outImg = new Image();
+    outImg.src = c.toDataURL('image/png');
+    return outImg;
+  }
+
   async function handleCharacterUpload(event) {
     const file = event.target.files[0];
     if (!file) return;
@@ -1090,33 +1158,49 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
     const status = document.getElementById('thumbStatus');
     const hint = document.getElementById('bgRemoveHint');
 
-    const tempUrl = URL.createObjectURL(file);
-    const rawImg = new Image();
-    rawImg.onload = () => {
-      charImageObj = rawImg;
-      renderThumbnail();
-    };
-    rawImg.src = tempUrl;
+    status.textContent = '⏳ Sedang menghapus background foto karakter otomatis...';
+    hint.textContent = 'Memproses potongan karakter transparan...';
 
+    const tempUrl = URL.createObjectURL(file);
+    const rawImg = await loadImageAsync(tempUrl);
+
+    let processedImg = null;
     if (window.aiRemoveBackground) {
       try {
-        status.textContent = '⏳ AI sedang menghapus background foto wajah Anda secara otomatis...';
-        hint.textContent = 'Memproses potongan karakter otomatis di browser (~5-10 detik)...';
-
-        const blob = await window.aiRemoveBackground(file);
+        const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 8000));
+        const blob = await Promise.race([window.aiRemoveBackground(file), timeoutPromise]);
         const cutoutUrl = URL.createObjectURL(blob);
-        const cutoutImg = new Image();
-        cutoutImg.onload = () => {
-          charImageObj = cutoutImg;
-          renderThumbnail();
-          status.textContent = '✅ Background wajah berhasil dihapus otomatis!';
-          hint.textContent = '✓ Background transparan aktif.';
-        };
-        cutoutImg.src = cutoutUrl;
-      } catch (err) {
-        status.textContent = '⚠️ Menggunakan foto langsung.';
+        processedImg = await loadImageAsync(cutoutUrl);
+      } catch (e) {
+        processedImg = null;
       }
     }
+
+    if (!processedImg) {
+      processedImg = removeBackgroundEdgeFloodFill(rawImg);
+      await new Promise(r => {
+        if (processedImg.complete) r();
+        else processedImg.onload = r;
+      });
+    }
+
+    charImageObj = processedImg;
+    renderThumbnail();
+    status.textContent = '✅ Background wajah berhasil dihapus otomatis!';
+    hint.textContent = '✓ Background transparan aktif.';
+  }
+
+  function handleCustomBgUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      bgImageObj = img;
+      renderThumbnail();
+      document.getElementById('thumbStatus').textContent = '✓ Gambar latar belakang custom diterapkan!';
+    };
+    img.src = url;
   }
 
   function handleCardImage(slot, event) {
@@ -1161,6 +1245,33 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
     return null;
   }
 
+  function createCleanStudioBackdrop(aspect) {
+    const c = document.createElement('canvas');
+    c.width = aspect === '9:16' ? 1080 : 1280;
+    c.height = aspect === '9:16' ? 1920 : 720;
+    const ctx = c.getContext('2d');
+
+    const rad = ctx.createRadialGradient(c.width * 0.7, c.height * 0.42, 40, c.width * 0.5, c.height * 0.5, c.width * 0.85);
+    rad.addColorStop(0, 'rgba(56, 189, 248, 0.36)');
+    rad.addColorStop(0.5, 'rgba(30, 58, 138, 0.25)');
+    rad.addColorStop(1, 'rgba(2, 6, 23, 0.96)');
+    ctx.fillStyle = rad;
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+    ctx.lineWidth = 2;
+    for (let i = -c.height; i < c.width; i += 48) {
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i + c.height, c.height);
+      ctx.stroke();
+    }
+
+    const img = new Image();
+    img.src = c.toDataURL('image/png');
+    return img;
+  }
+
   async function generateAiThumbnailBg() {
     const btn = document.getElementById('btnGenThumbAi');
     const status = document.getElementById('thumbStatus');
@@ -1172,7 +1283,7 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
                       document.getElementById('thumbLine1').value.trim() || 
                       currentTopicEnglish;
 
-    const fullPrompt = `YouTube thumbnail background art about ${topicText}, ${styleDesc}, dramatic studio lighting, high contrast`;
+    const fullPrompt = `YouTube thumbnail background art about ${topicText}, ${styleDesc}, dramatic studio lighting, high contrast, no text, no watermark`;
 
     btn.disabled = true;
     btn.textContent = '⏳ Menggambar...';
@@ -1194,28 +1305,16 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
       }
     }
 
-    const w = aspect === '9:16' ? 768 : 1280;
-    const h = aspect === '9:16' ? 1344 : 720;
-    const seed = Math.floor(Math.random() * 999999);
-    const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(fullPrompt)}?width=${w}&height=${h}&seed=${seed}&nologo=true&model=flux`;
-
-    status.textContent = '🎨 Membuat ilustrasi latar AI...';
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = function() {
-      bgImageObj = img;
+    const fallbackImg = createCleanStudioBackdrop(aspect);
+    fallbackImg.onload = () => {
+      bgImageObj = fallbackImg;
       renderThumbnail();
       btn.disabled = false;
       btn.textContent = '🎨 Generate Latar AI';
-      status.textContent = '✓ Latar ilustrasi AI berhasil diterapkan!';
+      status.textContent = hasValidToken()
+        ? '✓ Latar studio sinematik bersih diterapkan.'
+        : '✓ Latar studio sinematik bersih diterapkan (Hubungkan Akun Google untuk ilustrasi Gemini AI).';
     };
-    img.onerror = function() {
-      btn.disabled = false;
-      btn.textContent = '🎨 Generate Latar AI';
-      status.textContent = '⚠️ Menggunakan latar gradien sinematik bawaan.';
-      renderThumbnail();
-    };
-    img.src = imgUrl;
   }
 
   function drawRoundedRect(ctx, x, y, width, height, radius) {
@@ -1315,9 +1414,9 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
-    if (bgImageObj) {
+    if (bgImageObj && bgImageObj.complete) {
       ctx.save();
-      ctx.globalAlpha = 0.78;
+      ctx.globalAlpha = 0.85;
       const imgRatio = bgImageObj.width / bgImageObj.height;
       const canvasRatio = W / H;
       let drawW, drawH, offsetX, offsetY;
@@ -1340,7 +1439,7 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
       }
     }
 
-    if (charImageObj) {
+    if (charImageObj && charImageObj.complete) {
       const scalePct = parseInt(document.getElementById('charScale').value, 10) / 100;
       const offsetX = parseInt(document.getElementById('charOffsetX').value, 10);
       const offsetY = parseInt(document.getElementById('charOffsetY').value, 10);
