@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video Promt Generator - By Buana Media</title>
+
+  <!-- Google Identity Services (OAuth 2.0 tanpa Firebase) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <!-- AI Client-Side Background Removal -->
+  <script type="module">
+    import { removeBackground } from 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/+esm';
+    window.aiRemoveBackground = removeBackground;
+  </script>
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --danger: #ef4444;
+      --accent: #8b5cf6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #60a5fa, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand .subtitle {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .user-pill {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      color: #6ee7b7;
+    }
+
+    .btn-google {
+      background-color: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      font-weight: 600;
+    }
+
+    .btn-google:hover {
+      background-color: #f1f5f9;
+    }
+
+    .card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #e2e8f0;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px;
+    }
+
+    .row-4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 860px) {
+      .row-4, .row-3 { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .row-2, .row-3, .row-4 { grid-template-columns: 1fr; }
+    }
+
+    input[type="text"],
+    input[type="file"],
+    select,
+    textarea {
+      width: 100%;
+      background-color: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 13px;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 38px;
+      background-color: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      cursor: pointer;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 150px;
+      font-size: 0.9rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover { background-color: var(--primary-hover); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-full { width: 100%; }
+    .btn-secondary { background-color: #334155; }
+    .btn-secondary:hover { background-color: #475569; }
+    .btn-success { background-color: var(--success); }
+    .btn-accent { background-color: var(--accent); }
+    .btn-danger {
+      background-color: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 6px; }
+    .btn-copy.copied { background-color: var(--success) !important; }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(139, 92, 246, 0.2);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .video-preview-info {
+      display: none;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: #93c5fd;
+    }
+
+    .title-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .title-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background-color: #0f172a;
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    .title-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .hint { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+
+    /* THUMBNAIL STUDIO */
+    .thumb-layout {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .thumb-layout { grid-template-columns: 1fr; }
+    }
+
+    .canvas-wrapper {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: sticky;
+      top: 16px;
+    }
+
+    canvas {
+      max-width: 100%;
+      max-height: 460px;
+      border-radius: 6px;
+      background: #0f172a;
+    }
+
+    .thumb-status {
+      font-size: 0.82rem;
+      color: #93c5fd;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .range-row { display: flex; align-items: center; gap: 8px; }
+    .range-row input[type="range"] { flex: 1; }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .preset-btn {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-btn.active {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .sub-panel {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .sub-panel-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #93c5fd;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="brand">
+      <h1>Video Promt Generator</h1>
+      <div class="subtitle">By Buana Media</div>
+    </div>
+    <div class="header-actions">
+      <div class="user-pill" id="userProfilePill">
+        <span id="userStatusText">✓ Terhubung ke Akun Google (Gemini API Aktif)</span>
+        <button class="btn btn-danger btn-sm" style="padding:2px 8px; font-size:0.72rem;" onclick="disconnectGoogle()">Putuskan</button>
+      </div>
+
+      <button class="btn btn-google" id="btnGoogleConnect" onclick="connectGoogleAccount()">
+        <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Hubungkan Akun Google
+      </button>
+    </div>
+  </header>
+
+  <!-- INPUT SECTION -->
+  <div class="card">
+    <div class="row-2">
+      <div class="form-group">
+        <label for="ytUrl">Link Video YouTube Referensi</label>
+        <input type="text" id="ytUrl" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label for="seriesName">Nama Segmen / Playlist</label>
+        <input type="text" id="seriesName" autocomplete="off" oninput="syncThumbnailBadge()">
+      </div>
+    </div>
+
+    <div class="row-4">
+      <div class="form-group">
+        <label for="voiceGender">Jenis Suara (Gender)</label>
+        <select id="voiceGender">
+          <option value="male">Laki-laki (Male)</option>
+          <option value="female">Perempuan (Female)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="voiceAge">Usia Karakter Suara</label>
+        <select id="voiceAge">
+          <option value="adult">Dewasa (Adult)</option>
+          <option value="young adult">Anak Muda / Remaja (Young Adult)</option>
+          <option value="child">Anak-anak (Child / Kid)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="videoDuration">Target Durasi Video</label>
+        <select id="videoDuration">
+          <option value="auto">Otomatis (Sesuai Materi)</option>
+          <option value="60s">± 1 Menit (YouTube Shorts)</option>
+          <option value="90s">± 1,5 Menit (Shorts Panjang)</option>
+          <option value="3m">± 3 Menit (Singkat & Padat)</option>
+          <option value="5m">± 5 Menit (Standar Menengah)</option>
+          <option value="8m">± 8 Menit (Mendalam / Mid-Roll)</option>
+          <option value="10m">± 10 Menit (Kupas Tuntas)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="episodeNum">Nomor Episode (Opsional)</label>
+        <input type="text" id="episodeNum" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="extraNotes">Topik / Poin Pembahasan Spesifik (Opsional)</label>
+      <input type="text" id="extraNotes" autocomplete="off">
+      <div class="hint" id="engineStatusHint">Status: Belum terhubung ke Akun Google (Klik "Hubungkan Akun Google" di kanan atas untuk memakai Gemini API otomatis tanpa API Key).</div>
+    </div>
+
+    <button class="btn btn-full" id="generateBtn" onclick="generateAll()">
+      ⚡ Generate Prompt, Saran Judul & Thumbnail
+    </button>
+
+    <div class="video-preview-info" id="videoMetaBox"></div>
+  </div>
+
+  <!-- OUTPUT 2 KOLOM -->
+  <div class="row-2">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <span class="badge">Kolom 1</span>
+          <label style="margin-top:6px; margin-bottom:0;">Describe a visual style</label>
+        </div>
+        <button class="btn btn-secondary btn-sm btn-copy" onclick="copyText('col1Output', this)">Salin</button>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 10px;">
+        <select id="visualStyleSelect" onchange="applyVisualStyle()">
+          <option value="pixar">1. 3D Disney Pixar Animation (Default)</option>
+          <option value="comic_dark">2. 2D Dark Semi-Realistic Comic / Graphic Novel</option>
+          <option value="webtoon_thriller">3. 2D Korean Webtoon / Manhwa Illustration</option>
+          <option value="ghibli">4. 2D Hand-Drawn Anime (Studio Ghibli Style)</option>
+          <option value="storybook">5. Children's Watercolor Storybook Illustration</option>
+          <option value="claymation">6. 3D Stop-Motion Claymation (Aardman / Laika Style)</option>
+          <option value="papercut">7. Layered 3D Paper Cutout & Diorama Art</option>
+          <option value="spiderverse">8. Stylized 3D Halftone Comic (Spider-Verse Style)</option>
+          <option value="flat_vector">9. Modern Flat Vector Motion Graphics (Kurzgesagt Style)</option>
+          <option value="vintage_cartoon">10. Classic 1930s Retro Rubber-Hose 2D Cartoon</option>
+          <option value="lowpoly">11. Stylized 3D Low-Poly Isometric Diorama</option>
+          <option value="oil_painting">12. Expressive Impasto Oil Painting Animation</option>
+        </select>
+      </div>
+
+      <textarea id="col1Output"></textarea>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <span class="badge">Kolom 2</span>
+          <label style="margin-top:6px; margin-bottom:0;">How would you like the video to be customized?</label>
+        </div>
+        <button class="btn btn-secondary btn-sm btn-copy" onclick="copyText('col2Output', this)">Salin</button>
+      </div>
+      <textarea id="col2Output" style="min-height: 205px;"></textarea>
+    </div>
+  </div>
+
+  <!-- SARAN JUDUL VIDEO -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <span class="badge">YouTube SEO</span>
+        <label style="margin-top:6px; margin-bottom:0;">Saran Judul Video Siap Pakai</label>
+      </div>
+    </div>
+    <ul class="title-list" id="titleList">
+      <li class="title-item" style="color: var(--muted); justify-content: center;">
+        Masukkan link YouTube di atas lalu klik Generate untuk memunculkan prompt & saran judul.
+      </li>
+    </ul>
+  </div>
+
+  <!-- STUDIO THUMBNAIL PRO -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <span class="badge">Thumbnail Studio Pro</span>
+        <label style="margin-top:6px; margin-bottom:0;">Pembuat Thumbnail YouTube (Auto Hapus Background Wajah + Efek Glow)</label>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-accent btn-sm" id="btnGenThumbAi" onclick="generateAiThumbnailBg()">
+          🎨 Generate Latar AI
+        </button>
+        <button class="btn btn-success btn-sm" onclick="downloadThumbnail()">
+          ⬇ Download PNG HD
+        </button>
+      </div>
+    </div>
+
+    <div class="thumb-layout">
+      <div class="canvas-wrapper">
+        <canvas id="thumbCanvas" width="1280" height="720"></canvas>
+        <div class="thumb-status" id="thumbStatus">Upload foto Anda untuk hapus background otomatis atau pilih preset tata letak.</div>
+      </div>
+
+      <div>
+        <label>Pilih Gaya Tata Letak</label>
+        <div class="preset-grid">
+          <button type="button" class="preset-btn active" id="preset_tutorial" onclick="applyThumbPreset('tutorial')">1. Kiri Host + Bawah Teks</button>
+          <button type="button" class="preset-btn" id="preset_bold" onclick="applyThumbPreset('bold')">2. Kanan Host + Stabilo</button>
+          <button type="button" class="preset-btn" id="preset_mystery" onclick="applyThumbPreset('mystery')">3. Tengah Host + Misteri</button>
+        </div>
+
+        <div class="sub-panel">
+          <div class="sub-panel-title">1. Foto Host / Wajah Anda (Otomatis Hapus Latar)</div>
+          <div class="form-group" style="margin-bottom: 8px;">
+            <input type="file" id="thumbCharUpload" accept="image/*" onchange="handleCharacterUpload(event)">
+            <div class="hint" id="bgRemoveHint">Saat foto diunggah, AI otomatis menghapus background menjadi transparan.</div>
+          </div>
+
+          <div class="row-2" style="margin-bottom: 8px;">
+            <div>
+              <label for="rimLightColor">Warna Cahaya Tepi (Glow)</label>
+              <input type="color" id="rimLightColor" value="#38bdf8" oninput="renderThumbnail()">
+            </div>
+            <div>
+              <label for="rimLightSize">Ketebalan Cahaya Tepi</label>
+              <div class="range-row" style="height: 38px;">
+                <input type="range" id="rimLightSize" min="0" max="45" value="22" oninput="renderThumbnail()">
+              </div>
+            </div>
+          </div>
+
+          <div class="row-3">
+            <div class="range-row">
+              <span style="font-size:0.75rem; color:var(--muted);">Skala</span>
+              <input type="range" id="charScale" min="45" max="135" value="92" oninput="renderThumbnail()">
+            </div>
+            <div class="range-row">
+              <span style="font-size:0.75rem; color:var(--muted);">Geser X</span>
+              <input type="range" id="charOffsetX" min="-450" max="450" value="-340" oninput="renderThumbnail()">
+            </div>
+            <div class="range-row">
+              <span style="font-size:0.75rem; color:var(--muted);">Geser Y</span>
+              <input type="range" id="charOffsetY" min="-150" max="200" value="15" oninput="renderThumbnail()">
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-panel">
+          <div class="sub-panel-title">2. Teks Thumbnail & Warna Kontras</div>
+          <div class="row-2">
+            <div class="form-group">
+              <label for="thumbAspect">Rasio Ukuran</label>
+              <select id="thumbAspect" onchange="changeCanvasAspect()">
+                <option value="16:9">16:9 (1280×720 HD)</option>
+                <option value="9:16">9:16 (1080×1920 Shorts)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="thumbTopTag">Label Kecil Atas</label>
+              <input type="text" id="thumbTopTag" autocomplete="off" oninput="renderThumbnail()">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="thumbHeaderSub">Sub-Judul Atas (Opsional)</label>
+            <input type="text" id="thumbHeaderSub" autocomplete="off" oninput="renderThumbnail()">
+          </div>
+
+          <div class="form-group">
+            <label for="thumbLine1">Teks Utama Baris 1 (Sorotan Besar)</label>
+            <input type="text" id="thumbLine1" autocomplete="off" oninput="renderThumbnail()">
+          </div>
+
+          <div class="form-group">
+            <label for="thumbLine2">Teks Utama Baris 2 (Baris Bawah)</label>
+            <input type="text" id="thumbLine2" autocomplete="off" oninput="renderThumbnail()">
+          </div>
+
+          <div class="row-3">
+            <div>
+              <label for="thumbColor1">Warna Baris 1</label>
+              <input type="color" id="thumbColor1" value="#facc15" oninput="renderThumbnail()">
+            </div>
+            <div>
+              <label for="thumbColor2">Warna Baris 2</label>
+              <input type="color" id="thumbColor2" value="#ffffff" oninput="renderThumbnail()">
+            </div>
+            <div>
+              <label for="thumbBgTheme">Tema Warna Latar</label>
+              <select id="thumbBgTheme" onchange="renderThumbnail()">
+                <option value="blue_tech">Biru Elektrik (Tutorial)</option>
+                <option value="dark_mystery">Gelap Misteri (Storytelling)</option>
+                <option value="teal_studio">Teal Sinematik (Modern)</option>
+                <option value="red_dramatic">Merah Dramatis (Kontroversi)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-panel" style="margin-bottom:0;">
+          <div class="sub-panel-title">3. Gambar Kartu Pendukung (Opsional)</div>
+          <div class="row-2">
+            <div>
+              <label for="cardImg1">Kartu Gambar 1</label>
+              <input type="file" id="cardImg1" accept="image/*" onchange="handleCardImage(1, event)">
+            </div>
+            <div>
+              <label for="cardImg2">Kartu Gambar 2</label>
+              <input type="file" id="cardImg2" accept="image/*" onchange="handleCardImage(2, event)">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // TEMPEL OAUTH CLIENT ID DARI GOOGLE CLOUD CONSOLE DI SINI (TANPA FIREBASE)
+  // =========================================================================
+  const GOOGLE_CLIENT_ID = "423132568683-kir1n2v9pcdhmonkiiltbhb41kklvbnr.apps.googleusercontent.com";
+
+  // Scope resmi Google untuk mengakses Gemini API langsung atas nama akun Google yang login
+  const GEMINI_OAUTH_SCOPE = "https://www.googleapis.com/auth/generative-language.retriever https://www.googleapis.com/auth/userinfo.email";
+
+  let tokenClient = null;
+  let googleAccessToken = null;
+  let googleTokenExpiry = 0;
+
+  const VISUAL_STYLES = {
+    pixar: "3D animated film style inspired by Disney and Pixar, featuring expressive stylized characters with large emotive eyes, soft cinematic lighting, warm vibrant colors, rich textures, and smooth depth of field. Strictly non-photorealistic.",
+    comic_dark: "2D dark semi-realistic comic book and graphic novel illustration style, dramatic ink linework, moody chiaroscuro shadows, rich atmospheric shading, expressive non-photorealistic character art.",
+    webtoon_thriller: "2D Korean webtoon and manhwa digital illustration style, crisp cel-shaded line art, dramatic lighting, expressive stylized faces, atmospheric background painting, non-realistic 2D art.",
+    ghibli: "2D hand-drawn Japanese anime style inspired by Studio Ghibli, lush painted watercolor backgrounds, soft nostalgic lighting, charming stylized animated characters, completely non-photorealistic.",
+    storybook: "Whimsical children's storybook illustration style, soft watercolor and gouache brush textures, warm pastel palette, gentle hand-drawn ink outlines, charming non-realistic characters.",
+    claymation: "3D stop-motion claymation animation style, handcrafted sculpted clay textures with subtle fingerprint details, miniature diorama sets, warm studio lighting, stylized non-realistic figures.",
+    papercut: "Layered 3D paper cutout and shadow-box diorama illustration style, textured cardstock layers, soft drop shadows creating depth, warm ambient glow, stylized paper-craft characters.",
+    spiderverse: "Stylized 3D comic animation inspired by Into the Spider-Verse, visible halftone dot patterns, vibrant neon color accents, expressive hand-drawn ink lines over 3D geometry, non-photorealistic.",
+    flat_vector: "Modern flat vector 2D motion graphics style inspired by Kurzgesagt, clean geometric shapes, vibrant contrasting colors, smooth gradients, minimalist stylized icons and characters.",
+    vintage_cartoon: "Classic 1930s retro rubber-hose 2D cartoon animation style, vintage ink-and-paint aesthetic, warm sepia and muted Technicolor tones, bouncy expressive non-realistic characters.",
+    lowpoly: "Stylized 3D low-poly isometric diorama animation style, clean faceted geometric surfaces, soft ambient occlusion lighting, vibrant color palette, charming toy-like non-realistic figures.",
+    oil_painting: "Expressive animated impasto oil painting style, visible textured brushstrokes, rich museum-grade color harmony, painterly light and shadow, strictly artistic non-photorealistic look."
+  };
+
+  const THUMB_STYLE_KEYWORDS = {
+    pixar: "3D Disney Pixar animated background scene, cinematic glowing light, vibrant colors, rich textures, no text, no people",
+    comic_dark: "2D dark semi-realistic graphic novel background, dramatic ink shadows, moody cinematic lighting, no text, no people",
+    webtoon_thriller: "2D Korean webtoon atmospheric mystery background, dramatic lighting, crisp cel shading, no text, no people",
+    ghibli: "Studio Ghibli hand-drawn anime scenery, lush painterly watercolor background, magical warm lighting, no text, no people",
+    storybook: "Whimsical children storybook watercolor background, warm glowing colors, artistic brush textures, no text, no people",
+    claymation: "3D stop-motion claymation miniature diorama background, handcrafted clay textures, warm studio lighting, no text, no people",
+    papercut: "Layered 3D paper cutout shadow-box background, dramatic depth shadows, warm ambient glow, no text, no people",
+    spiderverse: "Into the Spider-Verse stylized 3D comic background, vibrant neon highlights, halftone comic texture, no text, no people",
+    flat_vector: "Kurzgesagt modern flat vector cosmic background, bold geometric shapes, vibrant colors, no text, no people",
+    vintage_cartoon: "1930s classic retro cartoon background, warm vintage Technicolor aesthetic, no text, no people",
+    lowpoly: "Stylized 3D low-poly isometric diorama landscape, vibrant faceted lighting, clean geometric art, no text, no people",
+    oil_painting: "Expressive impasto oil painting dramatic sky and scenery, rich textured brushstrokes, no text, no people"
+  };
+
+  let bgImageObj = null;
+  let charImageObj = null;
+  let cardImg1Obj = null;
+  let cardImg2Obj = null;
+  let activeThumbPreset = 'tutorial';
+  let currentTopicEnglish = "ancient history and mysterious questions";
+
+  window.addEventListener('DOMContentLoaded', () => {
+    applyVisualStyle();
+    renderThumbnail();
+    initGoogleOAuth();
+  });
+
+  // ==========================================
+  // GOOGLE IDENTITY SERVICES (OAUTH LANGSUNG)
+  // ==========================================
+  function initGoogleOAuth() {
+    if (!window.google || !google.accounts || !google.accounts.oauth2) {
+      setTimeout(initGoogleOAuth, 400);
+      return;
+    }
+
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_CLIENT_ID,
+      scope: GEMINI_OAUTH_SCOPE,
+      callback: async (tokenResponse) => {
+        if (tokenResponse && tokenResponse.access_token) {
+          googleAccessToken = tokenResponse.access_token;
+          googleTokenExpiry = Date.now() + (Number(tokenResponse.expires_in || 3500) * 1000);
+          await fetchGoogleUserEmail();
+          updateConnectionUI(true);
+        }
+      }
+    });
+  }
+
+  function connectGoogleAccount() {
+    if (GOOGLE_CLIENT_ID.startsWith("TEMPEL_CLIENT_ID")) {
+      alert("Isi dulu konstanta GOOGLE_CLIENT_ID di dalam file HTML dengan OAuth Client ID dari Google Cloud Console.");
+      return;
+    }
+    if (!tokenClient) {
+      initGoogleOAuth();
+    }
+    tokenClient.requestAccessToken({ prompt: 'consent' });
+  }
+
+  function disconnectGoogle() {
+    if (googleAccessToken && window.google?.accounts?.oauth2) {
+      google.accounts.oauth2.revoke(googleAccessToken, () => {});
+    }
+    googleAccessToken = null;
+    googleTokenExpiry = 0;
+    updateConnectionUI(false);
+  }
+
+  async function fetchGoogleUserEmail() {
+    if (!googleAccessToken) return;
+    try {
+      const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { 'Authorization': `Bearer ${googleAccessToken}` }
+      });
+      if (res.ok) {
+        const info = await res.json();
+        if (info.email) {
+          document.getElementById('userStatusText').textContent = `✓ ${info.email} (Gemini API Aktif)`;
+        }
+      }
+    } catch (e) {}
+  }
+
+  function updateConnectionUI(connected) {
+    const btn = document.getElementById('btnGoogleConnect');
+    const pill = document.getElementById('userProfilePill');
+    const hint = document.getElementById('engineStatusHint');
+
+    if (connected) {
+      btn.style.display = 'none';
+      pill.style.display = 'inline-flex';
+      hint.innerHTML = `<span style="color:#6ee7b7;">✓ Terhubung ke Akun Google — Gemini API otomatis aktif menggunakan izin akun Google Anda (tanpa API Key).</span>`;
+    } else {
+      btn.style.display = 'inline-flex';
+      pill.style.display = 'none';
+      hint.textContent = 'Status: Belum terhubung ke Akun Google (Klik "Hubungkan Akun Google" di kanan atas untuk memakai Gemini API otomatis).';
+    }
+  }
+
+  function hasValidToken() {
+    return Boolean(googleAccessToken && Date.now() < googleTokenExpiry);
+  }
+
+  // ==========================================
+  // PROMPT & JUDUL GENERATOR
+  // ==========================================
+  function applyVisualStyle() {
+    const selected = document.getElementById('visualStyleSelect').value;
+    document.getElementById('col1Output').value = VISUAL_STYLES[selected] || VISUAL_STYLES.pixar;
+  }
+
+  function syncThumbnailBadge() {
+    const series = document.getElementById('seriesName').value.trim();
+    document.getElementById('thumbTopTag').value = series ? series.toUpperCase() : '';
+    renderThumbnail();
+  }
+
+  function copyText(elementId, btnElement) {
+    const el = document.getElementById(elementId);
+    if (!el.value.trim()) return;
+    navigator.clipboard.writeText(el.value).then(() => {
+      const original = btnElement.textContent;
+      btnElement.textContent = 'Tersalin!';
+      btnElement.classList.add('copied');
+      setTimeout(() => {
+        btnElement.textContent = original;
+        btnElement.classList.remove('copied');
+      }, 1800);
+    });
+  }
+
+  function copyRawString(text, btnElement) {
+    navigator.clipboard.writeText(text).then(() => {
+      const original = btnElement.textContent;
+      btnElement.textContent = 'Tersalin!';
+      btnElement.classList.add('copied');
+      setTimeout(() => {
+        btnElement.textContent = original;
+        btnElement.classList.remove('copied');
+      }, 1800);
+    });
+  }
+
+  async function fetchYouTubeMetadata(url) {
+    try {
+      const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`;
+      const res = await fetch(oembedUrl);
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function buildVoiceDescription() {
+    const gender = document.getElementById('voiceGender').value;
+    const age = document.getElementById('voiceAge').value;
+    const genderText = gender === 'female' ? 'female' : 'male';
+    if (age === 'child') return `an expressive Indonesian ${genderText} child voice (young kid narrator, cheerful and curious tone)`;
+    if (age === 'young adult') return `an energetic Indonesian young adult ${genderText} voice (friendly, relatable, and conversational tone)`;
+    return `a warm, clear Indonesian adult ${genderText} voice (articulate, engaging, and conversational storytelling tone)`;
+  }
+
+  function buildDurationInstruction() {
+    const dur = document.getElementById('videoDuration').value;
+    const map = {
+      auto: "",
+      "60s": "Target a tight, fast-paced 60-second (1-minute) YouTube Shorts format—keep explanations punchy, concise, and straight to the core highlights.",
+      "90s": "Target a dynamic 90-second (1.5-minute) short-form video format—deliver crisp points with smooth, engaging pacing.",
+      "3m": "Target a concise 3-minute video length—cover the main points clearly without unnecessary filler.",
+      "5m": "Target a well-paced 5-minute video length—balance storytelling depth with clear, structured explanations.",
+      "8m": "Target an in-depth 8-minute video length—explore each angle, historical context, and nuance thoroughly.",
+      "10m": "Target a comprehensive 10-minute deep-dive video length—unpack every detail, example, and perspective completely."
+    };
+    return map[dur] || "";
+  }
+
+  function cleanYouTubeTitle(rawTitle) {
+    if (!rawTitle) return '';
+    return rawTitle.replace(/\s*[-|]\s*(TAYO|EPS|EPISODE|PART|#)\s*\d+.*$/i, '').replace(/\s+/g, ' ').trim();
+  }
+
+  function toTitleCase(str) {
+    return str.toLowerCase().replace(/(?:^|\s)\S/g, a => a.toUpperCase());
+  }
+
+  function generateTitleSuggestions(cleanTitle, extraNotes, seriesName, epSuffix, isShorts) {
+    const baseTopic = extraNotes ? extraNotes : (cleanTitle ? toTitleCase(cleanTitle) : 'Misteri & Fakta Tersembunyi');
+    const parts = baseTopic.split(/,| hingga | dan | & /i).map(s => s.trim()).filter(Boolean);
+    const mainHighlight = parts[0] || baseTopic;
+    const secondHighlight = parts[1] || '';
+    const suffix = ` | ${seriesName}${epSuffix}${isShorts ? ' #Shorts' : ''}`;
+
+    return [
+      `${baseTopic}${suffix}`,
+      secondHighlight 
+        ? `Fakta Tersembunyi: ${mainHighlight} Hingga ${secondHighlight}${suffix}`
+        : `Fakta di Balik ${mainHighlight} yang Jarang Dibahas${suffix}`,
+      `Ternyata Begini Penjelasan Sebenarnya Soal ${mainHighlight}!${suffix}`,
+      `Pertanyaan Kritis: Mengupas Tuntas ${mainHighlight}${suffix}`,
+      `Bukan Sekadar Cerita Biasa — Bedah Sudut Pandang ${mainHighlight}${suffix}`
+    ];
+  }
+
+  // Panggil Gemini API langsung menggunakan Bearer OAuth Token Akun Google (tanpa API Key)
+  async function tryGeminiAnalysisWithGoogleToken(ytUrl, rawTitle, seriesName, epSuffix, voiceInstruction, durationInstruction, extraNotes) {
+    if (!hasValidToken()) return null;
+
+    const prompt = `Anda adalah asisten kreatif kanal YouTube "Agus Siahaan" untuk seri "${seriesName}".
+Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extraNotes}"), kembalikan JSON murni:
+{
+  "custom_prompt": "Start with an engaging hook about the topic, then welcome viewers with \\"Selamat datang di ${seriesName}\\". Strictly avoid using generic default phrases like \\"eksplorasi visual\\". Focus the discussion on: [rangkum poin utama video dalam bahasa Inggris]. ${durationInstruction} Narrate the entire video in Indonesian using ${voiceInstruction}. Present multiple perspectives fairly and clearly, and conclude the video by inviting viewers to share their own perspective in the comments for the next episode of \\"${seriesName}\\".",
+  "titles": ["5 judul click-worthy bahasa Indonesia diakhiri | ${seriesName}${epSuffix}"],
+  "thumb_sub": "2-3 kata singkat di atas (contoh: FAKTA TERSEMBUNYI)",
+  "thumb_line1": "3-4 KATA HURUF KAPITAL SOROTAN UTAMA",
+  "thumb_line2": "3-4 KATA HURUF KAPITAL PENJELAS"
+}`;
+
+    try {
+      let res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${googleAccessToken}`
+        },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }, { file_data: { file_uri: ytUrl } }] }],
+          generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
+        })
+      });
+      let data = await res.json();
+
+      if (data.error) {
+        res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${googleAccessToken}`
+          },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
+          })
+        });
+        data = await res.json();
+      }
+
+      if (data.candidates) {
+        return JSON.parse(data.candidates[0].content.parts[0].text);
+      }
+    } catch (e) {
+      console.warn('Gemini OAuth call fallback:', e);
+    }
+    return null;
+  }
+
+  function applyTitleToThumbnail(fullTitle) {
+    const cleanPart = fullTitle.split('|')[0].trim().toUpperCase();
+    const words = cleanPart.split(' ');
+    if (words.length <= 3) {
+      document.getElementById('thumbLine1').value = cleanPart;
+      document.getElementById('thumbLine2').value = '';
+    } else {
+      const mid = Math.ceil(words.length / 2);
+      document.getElementById('thumbLine1').value = words.slice(0, mid).join(' ');
+      document.getElementById('thumbLine2').value = words.slice(mid).join(' ');
+    }
+    renderThumbnail();
+  }
+
+  async function generateAll() {
+    const ytUrl = document.getElementById('ytUrl').value.trim();
+    const seriesName = document.getElementById('seriesName').value.trim() || 'Beda Sudut Pandang';
+    const episodeNum = document.getElementById('episodeNum').value.trim();
+    const extraNotes = document.getElementById('extraNotes').value.trim();
+    const durValue = document.getElementById('videoDuration').value;
+    const voiceInstruction = buildVoiceDescription();
+    const durationInstruction = buildDurationInstruction();
+    const metaBox = document.getElementById('videoMetaBox');
+
+    if (!ytUrl && !extraNotes) {
+      alert('Harap masukkan Link Video YouTube atau Topik Pembahasan terlebih dahulu.');
+      return;
+    }
+
+    const btn = document.getElementById('generateBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Memproses video & menyusun prompt...';
+
+    let rawTitle = '';
+    let authorName = '';
+
+    if (ytUrl) {
+      const meta = await fetchYouTubeMetadata(ytUrl);
+      if (meta && meta.title) {
+        rawTitle = meta.title;
+        authorName = meta.author_name || '';
+        metaBox.style.display = 'block';
+        metaBox.innerHTML = `<strong>Video Terdeteksi:</strong> ${rawTitle} ${authorName ? `<em>(${authorName})</em>` : ''}`;
+      } else {
+        metaBox.style.display = 'block';
+        metaBox.innerHTML = `<strong>Info:</strong> Metadata judul tidak dapat ditarik otomatis. Prompt tetap disusun dari sumber utama.`;
+      }
+    } else {
+      metaBox.style.display = 'none';
+    }
+
+    const cleanTitle = cleanYouTubeTitle(rawTitle);
+    const epSuffix = episodeNum ? ` #${episodeNum.padStart(2, '0')}` : '';
+    const isShorts = (durValue === '60s' || durValue === '90s');
+    currentTopicEnglish = extraNotes || cleanTitle || "ancient history and mysterious questions";
+
+    const aiResult = await tryGeminiAnalysisWithGoogleToken(ytUrl, rawTitle, seriesName, epSuffix, voiceInstruction, durationInstruction, extraNotes);
+
+    let titles = [];
+    if (aiResult && aiResult.custom_prompt) {
+      document.getElementById('col2Output').value = aiResult.custom_prompt;
+      titles = aiResult.titles || [];
+      if (aiResult.thumb_sub) document.getElementById('thumbHeaderSub').value = aiResult.thumb_sub;
+      if (aiResult.thumb_line1) document.getElementById('thumbLine1').value = aiResult.thumb_line1;
+      if (aiResult.thumb_line2) document.getElementById('thumbLine2').value = aiResult.thumb_line2;
+    } else {
+      const topicFocus = extraNotes 
+        ? `${extraNotes}${cleanTitle ? ` (referenced from "${cleanTitle}")` : ''}`
+        : (cleanTitle ? `all the key questions, historical facts, and perspectives discussed in "${cleanTitle}"` : 'all the main questions and perspectives from the provided source');
+
+      const partsCol2 = [
+        `Start with an engaging hook about the topic, then welcome viewers with "Selamat datang di ${seriesName}". Strictly avoid using generic default phrases like "eksplorasi visual".`,
+        `Focus the discussion on: ${topicFocus}.`,
+        durationInstruction,
+        `Narrate the entire video in Indonesian using ${voiceInstruction}.`,
+        `Present multiple perspectives fairly and clearly, and conclude the video by inviting viewers to share their own perspective in the comments for the next episode of "${seriesName}".`
+      ].filter(Boolean);
+
+      document.getElementById('col2Output').value = partsCol2.join(' ');
+      titles = generateTitleSuggestions(cleanTitle, extraNotes, seriesName, epSuffix, isShorts);
+      document.getElementById('thumbHeaderSub').value = 'BEDAH SUDUT PANDANG';
+      applyTitleToThumbnail(titles[0]);
+    }
+
+    const titleList = document.getElementById('titleList');
+    titleList.innerHTML = '';
+    titles.forEach((title) => {
+      const li = document.createElement('li');
+      li.className = 'title-item';
+      
+      const span = document.createElement('span');
+      span.textContent = title;
+
+      const actionsDiv = document.createElement('div');
+      actionsDiv.className = 'title-actions';
+
+      const useThumbBtn = document.createElement('button');
+      useThumbBtn.className = 'btn btn-accent btn-sm';
+      useThumbBtn.textContent = 'Pakai di Thumbnail';
+      useThumbBtn.onclick = () => applyTitleToThumbnail(title);
+
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'btn btn-secondary btn-sm btn-copy';
+      copyBtn.textContent = 'Salin';
+      copyBtn.onclick = () => copyRawString(title, copyBtn);
+
+      actionsDiv.appendChild(useThumbBtn);
+      actionsDiv.appendChild(copyBtn);
+
+      li.appendChild(span);
+      li.appendChild(actionsDiv);
+      titleList.appendChild(li);
+    });
+
+    if (isShorts) {
+      document.getElementById('thumbAspect').value = '9:16';
+      changeCanvasAspect(false);
+    }
+    document.getElementById('thumbTopTag').value = seriesName.toUpperCase();
+    renderThumbnail();
+
+    btn.disabled = false;
+    btn.textContent = '⚡ Generate Prompt, Saran Judul & Thumbnail';
+
+    generateAiThumbnailBg();
+  }
+
+  // ==========================================
+  // STUDIO THUMBNAIL PRO
+  // ==========================================
+  function applyThumbPreset(presetName) {
+    activeThumbPreset = presetName;
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('preset_' + presetName).classList.add('active');
+
+    if (presetName === 'tutorial') {
+      document.getElementById('charOffsetX').value = '-360';
+      document.getElementById('charOffsetY').value = '20';
+      document.getElementById('charScale').value = '92';
+      document.getElementById('thumbColor1').value = '#facc15';
+      document.getElementById('thumbColor2').value = '#ffffff';
+      document.getElementById('rimLightColor').value = '#38bdf8';
+      document.getElementById('thumbBgTheme').value = 'blue_tech';
+    } else if (presetName === 'bold') {
+      document.getElementById('charOffsetX').value = '330';
+      document.getElementById('charOffsetY').value = '20';
+      document.getElementById('charScale').value = '95';
+      document.getElementById('thumbColor1').value = '#ffffff';
+      document.getElementById('thumbColor2').value = '#facc15';
+      document.getElementById('rimLightColor').value = '#facc15';
+      document.getElementById('thumbBgTheme').value = 'teal_studio';
+    } else if (presetName === 'mystery') {
+      document.getElementById('charOffsetX').value = '0';
+      document.getElementById('charOffsetY').value = '30';
+      document.getElementById('charScale').value = '88';
+      document.getElementById('thumbColor1').value = '#ffffff';
+      document.getElementById('thumbColor2').value = '#facc15';
+      document.getElementById('rimLightColor').value = '#ef4444';
+      document.getElementById('thumbBgTheme').value = 'dark_mystery';
+    }
+    renderThumbnail();
+  }
+
+  function changeCanvasAspect(shouldRender = true) {
+    const canvas = document.getElementById('thumbCanvas');
+    const aspect = document.getElementById('thumbAspect').value;
+    if (aspect === '9:16') {
+      canvas.width = 1080;
+      canvas.height = 1920;
+      document.getElementById('charOffsetX').value = '0';
+    } else {
+      canvas.width = 1280;
+      canvas.height = 720;
+      applyThumbPreset(activeThumbPreset);
+      return;
+    }
+    if (shouldRender) renderThumbnail();
+  }
+
+  async function handleCharacterUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const status = document.getElementById('thumbStatus');
+    const hint = document.getElementById('bgRemoveHint');
+
+    const tempUrl = URL.createObjectURL(file);
+    const rawImg = new Image();
+    rawImg.onload = () => {
+      charImageObj = rawImg;
+      renderThumbnail();
+    };
+    rawImg.src = tempUrl;
+
+    if (window.aiRemoveBackground) {
+      try {
+        status.textContent = '⏳ AI sedang menghapus background foto wajah Anda secara otomatis...';
+        hint.textContent = 'Memproses potongan karakter otomatis di browser (~5-10 detik)...';
+
+        const blob = await window.aiRemoveBackground(file);
+        const cutoutUrl = URL.createObjectURL(blob);
+        const cutoutImg = new Image();
+        cutoutImg.onload = () => {
+          charImageObj = cutoutImg;
+          renderThumbnail();
+          status.textContent = '✅ Background wajah berhasil dihapus otomatis!';
+          hint.textContent = '✓ Background transparan aktif.';
+        };
+        cutoutImg.src = cutoutUrl;
+      } catch (err) {
+        status.textContent = '⚠️ Menggunakan foto langsung.';
+      }
+    }
+  }
+
+  function handleCardImage(slot, event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      if (slot === 1) cardImg1Obj = img;
+      if (slot === 2) cardImg2Obj = img;
+      renderThumbnail();
+    };
+    img.src = url;
+  }
+
+  async function tryGenerateGeminiBgWithToken(promptText, aspectRatio) {
+    if (!hasValidToken()) return null;
+
+    try {
+      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${googleAccessToken}`
+        },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }],
+          generationConfig: {
+            responseModalities: ["IMAGE"],
+            imageConfig: { aspectRatio: aspectRatio }
+          }
+        })
+      });
+      const data = await res.json();
+      const part = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+      if (part && part.inlineData?.data) {
+        return `data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`;
+      }
+    } catch (e) {
+      console.warn('Gemini image gen fallback:', e);
+    }
+    return null;
+  }
+
+  async function generateAiThumbnailBg() {
+    const btn = document.getElementById('btnGenThumbAi');
+    const status = document.getElementById('thumbStatus');
+    const styleKey = document.getElementById('visualStyleSelect').value;
+    const styleDesc = THUMB_STYLE_KEYWORDS[styleKey] || THUMB_STYLE_KEYWORDS.pixar;
+    const aspect = document.getElementById('thumbAspect').value;
+
+    const topicText = document.getElementById('extraNotes').value.trim() || 
+                      document.getElementById('thumbLine1').value.trim() || 
+                      currentTopicEnglish;
+
+    const fullPrompt = `YouTube thumbnail background art about ${topicText}, ${styleDesc}, dramatic studio lighting, high contrast`;
+
+    btn.disabled = true;
+    btn.textContent = '⏳ Menggambar...';
+
+    if (hasValidToken()) {
+      status.textContent = '✨ Membuat ilustrasi latar HD via Akun Google (Gemini AI)...';
+      const geminiDataUrl = await tryGenerateGeminiBgWithToken(fullPrompt, aspect);
+      if (geminiDataUrl) {
+        const img = new Image();
+        img.onload = () => {
+          bgImageObj = img;
+          renderThumbnail();
+          btn.disabled = false;
+          btn.textContent = '🎨 Generate Latar AI';
+          status.textContent = '✅ Latar ilustrasi Gemini AI berhasil dibuat!';
+        };
+        img.src = geminiDataUrl;
+        return;
+      }
+    }
+
+    const w = aspect === '9:16' ? 768 : 1280;
+    const h = aspect === '9:16' ? 1344 : 720;
+    const seed = Math.floor(Math.random() * 999999);
+    const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(fullPrompt)}?width=${w}&height=${h}&seed=${seed}&nologo=true&model=flux`;
+
+    status.textContent = '🎨 Membuat ilustrasi latar AI...';
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = function() {
+      bgImageObj = img;
+      renderThumbnail();
+      btn.disabled = false;
+      btn.textContent = '🎨 Generate Latar AI';
+      status.textContent = '✓ Latar ilustrasi AI berhasil diterapkan!';
+    };
+    img.onerror = function() {
+      btn.disabled = false;
+      btn.textContent = '🎨 Generate Latar AI';
+      status.textContent = '⚠️ Menggunakan latar gradien sinematik bawaan.';
+      renderThumbnail();
+    };
+    img.src = imgUrl;
+  }
+
+  function drawRoundedRect(ctx, x, y, width, height, radius) {
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + width - radius, y);
+    ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+    ctx.lineTo(x + width, y + height - radius);
+    ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+    ctx.lineTo(x + radius, y + height);
+    ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+  }
+
+  function drawFloatingCard(ctx, img, x, y, w, h, angleDeg, borderColor = '#facc15') {
+    if (!img) return;
+    ctx.save();
+    ctx.translate(x + w / 2, y + h / 2);
+    ctx.rotate((angleDeg * Math.PI) / 180);
+
+    ctx.shadowColor = 'rgba(0,0,0,0.75)';
+    ctx.shadowBlur = 22;
+    ctx.shadowOffsetY = 8;
+
+    drawRoundedRect(ctx, -w / 2, -h / 2, w, h, 16);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+
+    ctx.save();
+    ctx.clip();
+    const imgRatio = img.width / img.height;
+    const boxRatio = w / h;
+    let dw, dh, ox, oy;
+    if (imgRatio > boxRatio) {
+      dh = h; dw = h * imgRatio; ox = -dw / 2; oy = -h / 2;
+    } else {
+      dw = w; dh = w / imgRatio; ox = -w / 2; oy = -dh / 2;
+    }
+    ctx.drawImage(img, ox, oy, dw, dh);
+    ctx.restore();
+
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = borderColor;
+    drawRoundedRect(ctx, -w / 2, -h / 2, w, h, 16);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function wrapCanvasText(ctx, text, maxWidth) {
+    const words = text.split(' ');
+    const lines = [];
+    let currentLine = words[0] || '';
+    for (let i = 1; i < words.length; i++) {
+      const word = words[i];
+      if (ctx.measureText(currentLine + ' ' + word).width < maxWidth) {
+        currentLine += ' ' + word;
+      } else {
+        lines.push(currentLine);
+        currentLine = word;
+      }
+    }
+    if (currentLine) lines.push(currentLine);
+    return lines;
+  }
+
+  function renderThumbnail() {
+    const canvas = document.getElementById('thumbCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+    const isShorts = H > W;
+
+    ctx.clearRect(0, 0, W, H);
+
+    const theme = document.getElementById('thumbBgTheme').value;
+    const grad = ctx.createLinearGradient(0, 0, W, H);
+    if (theme === 'blue_tech') {
+      grad.addColorStop(0, '#020617');
+      grad.addColorStop(0.5, '#1d4ed8');
+      grad.addColorStop(1, '#0f172a');
+    } else if (theme === 'teal_studio') {
+      grad.addColorStop(0, '#042f2e');
+      grad.addColorStop(0.5, '#0f766e');
+      grad.addColorStop(1, '#020617');
+    } else if (theme === 'red_dramatic') {
+      grad.addColorStop(0, '#1f0505');
+      grad.addColorStop(0.5, '#7f1d1d');
+      grad.addColorStop(1, '#09090b');
+    } else {
+      grad.addColorStop(0, '#090d16');
+      grad.addColorStop(0.5, '#1e293b');
+      grad.addColorStop(1, '#020617');
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    if (bgImageObj) {
+      ctx.save();
+      ctx.globalAlpha = 0.78;
+      const imgRatio = bgImageObj.width / bgImageObj.height;
+      const canvasRatio = W / H;
+      let drawW, drawH, offsetX, offsetY;
+      if (imgRatio > canvasRatio) {
+        drawH = H; drawW = H * imgRatio; offsetX = (W - drawW) / 2; offsetY = 0;
+      } else {
+        drawW = W; drawH = W / imgRatio; offsetX = 0; offsetY = (H - drawH) / 2;
+      }
+      ctx.drawImage(bgImageObj, offsetX, offsetY, drawW, drawH);
+      ctx.restore();
+    }
+
+    if (!isShorts) {
+      if (activeThumbPreset === 'tutorial') {
+        drawFloatingCard(ctx, cardImg1Obj, W * 0.45, H * 0.22, 260, 310, -4, '#facc15');
+        drawFloatingCard(ctx, cardImg2Obj, W * 0.71, H * 0.22, 260, 310, 4, '#38bdf8');
+      } else if (activeThumbPreset === 'mystery') {
+        drawFloatingCard(ctx, cardImg1Obj, 45, 50, 270, 360, -5, '#ffffff');
+        drawFloatingCard(ctx, cardImg2Obj, W - 315, 50, 270, 360, 5, '#facc15');
+      }
+    }
+
+    if (charImageObj) {
+      const scalePct = parseInt(document.getElementById('charScale').value, 10) / 100;
+      const offsetX = parseInt(document.getElementById('charOffsetX').value, 10);
+      const offsetY = parseInt(document.getElementById('charOffsetY').value, 10);
+      const glowColor = document.getElementById('rimLightColor').value;
+      const glowSize = parseInt(document.getElementById('rimLightSize').value, 10);
+
+      const targetH = H * scalePct;
+      const targetW = (charImageObj.width / charImageObj.height) * targetH;
+      const posX = (W - targetW) / 2 + offsetX;
+      const posY = H - targetH + offsetY;
+
+      ctx.save();
+      if (glowSize > 0) {
+        ctx.shadowColor = glowColor;
+        ctx.shadowBlur = glowSize * 1.6;
+        ctx.drawImage(charImageObj, posX, posY, targetW, targetH);
+      }
+      ctx.shadowColor = 'rgba(0,0,0,0.8)';
+      ctx.shadowBlur = 24;
+      ctx.drawImage(charImageObj, posX, posY, targetW, targetH);
+      ctx.restore();
+    }
+
+    const bottomGrad = ctx.createLinearGradient(0, H, 0, H * 0.35);
+    bottomGrad.addColorStop(0, 'rgba(2, 6, 23, 0.94)');
+    bottomGrad.addColorStop(0.55, 'rgba(2, 6, 23, 0.5)');
+    bottomGrad.addColorStop(1, 'rgba(2, 6, 23, 0)');
+    ctx.fillStyle = bottomGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    const topTag = document.getElementById('thumbTopTag').value.trim();
+    if (topTag) {
+      ctx.save();
+      const tagSize = isShorts ? 32 : 24;
+      ctx.font = `800 ${tagSize}px "Segoe UI", Arial, sans-serif`;
+      const tw = ctx.measureText(topTag).width + 36;
+      const th = tagSize + 20;
+      const tx = 44;
+      const ty = isShorts ? 85 : 38;
+
+      ctx.fillStyle = '#ef4444';
+      drawRoundedRect(ctx, tx, ty, tw, th, 8);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(topTag, tx + 18, ty + th / 2 + 1);
+      ctx.restore();
+    }
+
+    const headerSub = document.getElementById('thumbHeaderSub').value.trim().toUpperCase();
+    if (headerSub && !isShorts && activeThumbPreset === 'tutorial') {
+      ctx.save();
+      ctx.font = '900 54px Impact, "Arial Black", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'top';
+      ctx.strokeStyle = '#020617';
+      ctx.lineWidth = 12;
+      ctx.strokeText(headerSub, W - 44, 38);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(headerSub, W - 44, 38);
+      ctx.restore();
+    }
+
+    const line1 = document.getElementById('thumbLine1').value.trim().toUpperCase();
+    const line2 = document.getElementById('thumbLine2').value.trim().toUpperCase();
+    const color1 = document.getElementById('thumbColor1').value;
+    const color2 = document.getElementById('thumbColor2').value;
+
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.miterLimit = 2;
+
+    if (!isShorts && activeThumbPreset === 'bold') {
+      const leftX = 54;
+      const maxW = W * 0.54;
+      let curY = 140;
+
+      if (line1) {
+        ctx.font = '900 88px Impact, "Arial Black", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        const lines1 = wrapCanvasText(ctx, line1, maxW);
+        lines1.forEach(l => {
+          ctx.strokeStyle = '#020617';
+          ctx.lineWidth = 16;
+          ctx.strokeText(l, leftX, curY);
+          ctx.fillStyle = color1;
+          ctx.fillText(l, leftX, curY);
+          curY += 96;
+        });
+      }
+
+      if (line2) {
+        curY += 10;
+        ctx.font = '900 72px Impact, "Arial Black", sans-serif';
+        const lines2 = wrapCanvasText(ctx, line2, maxW);
+        lines2.forEach(l => {
+          const metrics = ctx.measureText(l);
+          const pad = 18;
+          ctx.fillStyle = color2;
+          drawRoundedRect(ctx, leftX - 10, curY - 6, metrics.width + pad * 2, 84, 10);
+          ctx.fill();
+
+          ctx.fillStyle = '#020617';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText(l, leftX + 6, curY);
+          curY += 96;
+        });
+      }
+    } else {
+      const centerX = W / 2;
+      const maxW = W - 80;
+      const fSize1 = isShorts ? 88 : 82;
+      const fSize2 = isShorts ? 70 : 66;
+
+      let startY = isShorts ? H * 0.64 : H - 205;
+      if (!line2) startY += 40;
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+
+      if (line1) {
+        ctx.font = `900 ${fSize1}px Impact, "Arial Black", sans-serif`;
+        ctx.strokeStyle = '#020617';
+        ctx.lineWidth = 16;
+        ctx.strokeText(line1, centerX, startY, maxW);
+
+        ctx.shadowColor = 'rgba(0,0,0,0.9)';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 6;
+        ctx.fillStyle = color1;
+        ctx.fillText(line1, centerX, startY, maxW);
+      }
+
+      if (line2) {
+        const y2 = startY + fSize1 + 10;
+        ctx.font = `900 ${fSize2}px Impact, "Arial Black", sans-serif`;
+        ctx.strokeStyle = '#020617';
+        ctx.lineWidth = 14;
+        ctx.strokeText(line2, centerX, y2, maxW);
+
+        ctx.shadowColor = 'rgba(0,0,0,0.9)';
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetY = 6;
+        ctx.fillStyle = color2;
+        ctx.fillText(line2, centerX, y2, maxW);
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function downloadThumbnail() {
+    const canvas = document.getElementById('thumbCanvas');
+    const rawName = document.getElementById('thumbLine1').value.trim() || 'thumbnail-youtube';
+    const safeName = rawName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+    const link = document.createElement('a');
+    link.download = `${safeName || 'thumbnail'}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  }
+</script>
+
+</body>
+</html>
