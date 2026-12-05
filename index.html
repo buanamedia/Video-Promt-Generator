@@ -492,7 +492,7 @@
           <div>
             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Cloudflare Workers AI & Pollinations.ai (Gratis)</span>
             <h2 class="text-base sm:text-lg font-bold text-white mt-1">Pembuat Thumbnail YouTube</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Generate gambar AI gratis (FLUX) lalu gabungkan dengan foto wajah, cahaya tepi & teks judul HD di Canvas</p>
+            <p class="text-xs text-slate-400 mt-0.5">Otomatis meracik prompt visual dari Tab 1 & 2, menggabungkan karakter wajah Anda & men-generate gambar via API</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <button type="button" onclick="openApiModal('image')"
@@ -503,7 +503,7 @@
             <button type="button" id="btnGenThumbAi" onclick="generateFreeAiThumbnailBg()"
               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold transition shadow-lg shadow-purple-600/25 cursor-pointer">
               <i data-lucide="sparkles" class="w-4 h-4"></i>
-              <span>✨ Generate Gambar AI Gratis</span>
+              <span>✨ Generate Gambar AI</span>
             </button>
             <button type="button" onclick="downloadThumbnail()"
               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold transition shadow-lg shadow-emerald-600/25 cursor-pointer">
@@ -518,21 +518,28 @@
           <div class="lg:col-span-7 bg-studio-bg border border-studio-border rounded-2xl p-4 flex flex-col items-center lg:sticky lg:top-28">
             <canvas id="thumbCanvas" width="1280" height="720"></canvas>
             <div id="thumbStatus" class="mt-3 text-xs sm:text-sm text-indigo-300 text-center">
-              Tulis deskripsi gambar latar di sebelah kanan lalu klik "✨ Generate Gambar AI Gratis".
+              Klik "Pakai di Thumbnail" pada saran judul di Tab 1 atau Tab 2 untuk mengisi prompt visual otomatis, lalu klik "✨ Generate Gambar AI".
             </div>
           </div>
 
           <!-- Controls (5 cols) -->
           <div class="lg:col-span-5 space-y-4">
-            <!-- Panel 1: Prompt Visual AI Gratis -->
-            <div class="bg-studio-bg border border-studio-border rounded-xl p-4 space-y-3">
-              <div class="flex items-center justify-between">
-                <div class="text-xs font-bold text-indigo-300 uppercase tracking-wider">1. Generate Gambar AI Gratis</div>
-                <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">FLUX Gratis</span>
+            <!-- Panel 1: Prompt Visual AI Otomatis -->
+            <div class="bg-studio-bg border border-indigo-500/40 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-bold text-indigo-300 uppercase tracking-wider">1. Prompt Visual Gambar (Otomatis dari Tab 1 & 2)</div>
+                <button type="button" id="btnRefreshVisualPrompt" onclick="autoBuildVisualPromptFromContext()"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-[11px] font-semibold text-indigo-200 transition cursor-pointer">
+                  <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                  <span>Racik Ulang Prompt</span>
+                </button>
               </div>
+
+              <div id="thumbContextBadge" class="hidden rounded-lg bg-studio-card border border-studio-border px-3 py-2 text-[11px] text-slate-300"></div>
+
               <div>
                 <label for="aiImagePrompt" class="block text-xs font-semibold text-slate-300 mb-1.5">Deskripsikan Gambar Latar Thumbnail yang Diinginkan</label>
-                <textarea id="aiImagePrompt" rows="3" autocomplete="off"
+                <textarea id="aiImagePrompt" rows="4" autocomplete="off"
                   class="w-full rounded-xl bg-studio-card border border-studio-border focus:border-indigo-500 text-xs sm:text-sm text-slate-200 p-3 leading-relaxed outline-none resize-y"></textarea>
               </div>
 
@@ -541,8 +548,8 @@
                   <label for="imageProviderSelect" class="block text-xs font-semibold text-slate-300 mb-1.5">Mesin Gambar AI</label>
                   <select id="imageProviderSelect" onchange="saveImageConfigFromQuickSelect()" class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-200 px-3 py-2 outline-none focus:border-indigo-500 cursor-pointer">
                     <option value="auto">Otomatis (Cloudflare → Pollinations)</option>
-                    <option value="pollinations">Pollinations.ai (Tanpa API Key)</option>
                     <option value="cloudflare">Cloudflare Workers AI (FLUX)</option>
+                    <option value="pollinations">Pollinations.ai (Tanpa API Key)</option>
                   </select>
                 </div>
                 <div>
@@ -555,24 +562,28 @@
               </div>
             </div>
 
-            <!-- Panel 2: Foto Referensi Wajah -->
-            <div class="bg-studio-bg border border-studio-border rounded-xl p-4 space-y-3">
-              <div class="text-xs font-bold text-indigo-300 uppercase tracking-wider">2. Foto Wajah / Host (Overlay Canvas)</div>
+            <!-- Panel 2: Karakter / Orang Utama (Upload Foto Wajah) -->
+            <div class="bg-studio-bg border border-emerald-500/30 rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-bold text-emerald-300 uppercase tracking-wider">2. Karakter / Orang Utama (Foto Upload Anda)</div>
+                <button type="button" id="btnClearChar" onclick="clearSavedCharacter()" class="hidden text-[11px] text-red-400 hover:text-red-300 underline cursor-pointer">Hapus Foto</button>
+              </div>
+
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label for="thumbCharUpload" class="block text-xs font-semibold text-slate-300 mb-1.5">Upload Foto Anda</label>
+                  <label for="thumbCharUpload" class="block text-xs font-semibold text-slate-300 mb-1.5">Upload Foto Karakter / Host</label>
                   <input type="file" id="thumbCharUpload" accept="image/*" onchange="handleCharacterUpload(event)"
                     class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-300 p-1.5" />
                 </div>
                 <div>
-                  <label for="cutoutMode" class="block text-xs font-semibold text-slate-300 mb-1.5">Mode Potong Latar</label>
+                  <label for="cutoutMode" class="block text-xs font-semibold text-slate-300 mb-1.5">Mode Pemisahan Latar</label>
                   <select id="cutoutMode" onchange="reprocessCharacterMode()" class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-200 px-3 py-2 outline-none focus:border-indigo-500 cursor-pointer">
+                    <option value="ai_person" selected>Hapus Latar Otomatis (MediaPipe AI)</option>
                     <option value="raw">Foto Asli / PNG Transparan</option>
-                    <option value="ai_person">Hapus Latar Otomatis (MediaPipe)</option>
                   </select>
                 </div>
               </div>
-              <div id="bgRemoveHint" class="text-[11px] text-slate-400">Foto wajah Anda akan ditempel rapi di depan latar hasil AI beserta efek cahaya tepi (rim-light).</div>
+              <div id="bgRemoveHint" class="text-[11px] text-slate-400">Foto karakter yang Anda upload tersimpan otomatis di browser dan langsung dipasangkan di atas latar hasil AI.</div>
 
               <div class="grid grid-cols-2 gap-3">
                 <div>
@@ -601,61 +612,68 @@
               </div>
             </div>
 
-            <!-- Panel 3: Tata Letak & Teks Overlay -->
-            <div class="bg-studio-bg border border-studio-border rounded-xl p-4 space-y-3">
-              <div class="text-xs font-bold text-indigo-300 uppercase tracking-wider">3. Preset Tata Letak & Teks Judul</div>
-              <div class="grid grid-cols-3 gap-2">
-                <button type="button" id="preset_tutorial" onclick="applyThumbPreset('tutorial')" class="preset-btn px-2 py-2 rounded-lg border border-indigo-500 bg-indigo-500/20 text-[11px] font-semibold text-white cursor-pointer">1. Kiri Host</button>
-                <button type="button" id="preset_bold" onclick="applyThumbPreset('bold')" class="preset-btn px-2 py-2 rounded-lg border border-studio-border bg-studio-card text-[11px] font-semibold text-slate-300 cursor-pointer">2. Kanan Stabilo</button>
-                <button type="button" id="preset_mystery" onclick="applyThumbPreset('mystery')" class="preset-btn px-2 py-2 rounded-lg border border-studio-border bg-studio-card text-[11px] font-semibold text-slate-300 cursor-pointer">3. Tengah Misteri</button>
-              </div>
+            <!-- Panel 3: Pengaturan Teks & Tata Letak Manual (Opsional - Collapsible) -->
+            <details class="bg-studio-bg border border-studio-border rounded-xl p-4 group">
+              <summary class="cursor-pointer flex items-center justify-between text-xs font-bold text-slate-300 uppercase tracking-wider select-none">
+                <span>3. Pengaturan Teks & Tata Letak Manual (Opsional)</span>
+                <span class="text-[11px] font-normal normal-case text-indigo-400 group-open:hidden">Klik untuk buka</span>
+                <span class="text-[11px] font-normal normal-case text-slate-400 hidden group-open:inline">Klik untuk tutup</span>
+              </summary>
 
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label for="thumbTopTag" class="block text-xs font-semibold text-slate-300 mb-1">Label Kecil Atas</label>
-                  <input type="text" id="thumbTopTag" autocomplete="off" oninput="renderThumbnail()"
-                    class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-200 px-3 py-2 outline-none focus:border-indigo-500" />
+              <div class="mt-4 pt-3 border-t border-studio-border space-y-3">
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" id="preset_tutorial" onclick="applyThumbPreset('tutorial')" class="preset-btn px-2 py-2 rounded-lg border border-indigo-500 bg-indigo-500/20 text-[11px] font-semibold text-white cursor-pointer">1. Kiri Host</button>
+                  <button type="button" id="preset_bold" onclick="applyThumbPreset('bold')" class="preset-btn px-2 py-2 rounded-lg border border-studio-border bg-studio-card text-[11px] font-semibold text-slate-300 cursor-pointer">2. Kanan Stabilo</button>
+                  <button type="button" id="preset_mystery" onclick="applyThumbPreset('mystery')" class="preset-btn px-2 py-2 rounded-lg border border-studio-border bg-studio-card text-[11px] font-semibold text-slate-300 cursor-pointer">3. Tengah Misteri</button>
                 </div>
-                <div>
-                  <label for="thumbHeaderSub" class="block text-xs font-semibold text-slate-300 mb-1">Sub-Judul Atas</label>
-                  <input type="text" id="thumbHeaderSub" autocomplete="off" oninput="renderThumbnail()"
-                    class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-200 px-3 py-2 outline-none focus:border-indigo-500" />
-                </div>
-              </div>
 
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label for="thumbLine1" class="block text-xs font-semibold text-slate-300 mb-1">Teks Utama Baris 1</label>
-                  <input type="text" id="thumbLine1" autocomplete="off" oninput="renderThumbnail()"
-                    class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-200 px-3 py-2 outline-none focus:border-indigo-500" />
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label for="thumbTopTag" class="block text-xs font-semibold text-slate-300 mb-1">Label Kecil Atas</label>
+                    <input type="text" id="thumbTopTag" autocomplete="off" oninput="renderThumbnail()"
+                      class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-200 px-3 py-2 outline-none focus:border-indigo-500" />
+                  </div>
+                  <div>
+                    <label for="thumbHeaderSub" class="block text-xs font-semibold text-slate-300 mb-1">Sub-Judul Atas</label>
+                    <input type="text" id="thumbHeaderSub" autocomplete="off" oninput="renderThumbnail()"
+                      class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-200 px-3 py-2 outline-none focus:border-indigo-500" />
+                  </div>
                 </div>
-                <div>
-                  <label for="thumbLine2" class="block text-xs font-semibold text-slate-300 mb-1">Teks Utama Baris 2</label>
-                  <input type="text" id="thumbLine2" autocomplete="off" oninput="renderThumbnail()"
-                    class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-200 px-3 py-2 outline-none focus:border-indigo-500" />
-                </div>
-              </div>
 
-              <div class="grid grid-cols-3 gap-3">
-                <div>
-                  <label for="thumbColor1" class="block text-xs font-semibold text-slate-300 mb-1">Warna Baris 1</label>
-                  <input type="color" id="thumbColor1" value="#facc15" oninput="renderThumbnail()" />
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label for="thumbLine1" class="block text-xs font-semibold text-slate-300 mb-1">Teks Utama Baris 1</label>
+                    <input type="text" id="thumbLine1" autocomplete="off" oninput="renderThumbnail()"
+                      class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-200 px-3 py-2 outline-none focus:border-indigo-500" />
+                  </div>
+                  <div>
+                    <label for="thumbLine2" class="block text-xs font-semibold text-slate-300 mb-1">Teks Utama Baris 2</label>
+                    <input type="text" id="thumbLine2" autocomplete="off" oninput="renderThumbnail()"
+                      class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-200 px-3 py-2 outline-none focus:border-indigo-500" />
+                  </div>
                 </div>
-                <div>
-                  <label for="thumbColor2" class="block text-xs font-semibold text-slate-300 mb-1">Warna Baris 2</label>
-                  <input type="color" id="thumbColor2" value="#ffffff" oninput="renderThumbnail()" />
-                </div>
-                <div>
-                  <label for="thumbBgTheme" class="block text-xs font-semibold text-slate-300 mb-1">Tema Latar</label>
-                  <select id="thumbBgTheme" onchange="renderThumbnail()" class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-200 px-2.5 py-2 outline-none focus:border-indigo-500 cursor-pointer">
-                    <option value="blue_tech">Biru Elektrik</option>
-                    <option value="dark_mystery">Gelap Misteri</option>
-                    <option value="teal_studio">Teal Sinematik</option>
-                    <option value="red_dramatic">Merah Dramatis</option>
-                  </select>
+
+                <div class="grid grid-cols-3 gap-3">
+                  <div>
+                    <label for="thumbColor1" class="block text-xs font-semibold text-slate-300 mb-1">Warna Baris 1</label>
+                    <input type="color" id="thumbColor1" value="#facc15" oninput="renderThumbnail()" />
+                  </div>
+                  <div>
+                    <label for="thumbColor2" class="block text-xs font-semibold text-slate-300 mb-1">Warna Baris 2</label>
+                    <input type="color" id="thumbColor2" value="#ffffff" oninput="renderThumbnail()" />
+                  </div>
+                  <div>
+                    <label for="thumbBgTheme" class="block text-xs font-semibold text-slate-300 mb-1">Tema Latar Cadangan</label>
+                    <select id="thumbBgTheme" onchange="renderThumbnail()" class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-200 px-2.5 py-2 outline-none focus:border-indigo-500 cursor-pointer">
+                      <option value="blue_tech">Biru Elektrik</option>
+                      <option value="dark_mystery">Gelap Misteri</option>
+                      <option value="teal_studio">Teal Sinematik</option>
+                      <option value="red_dramatic">Merah Dramatis</option>
+                    </select>
+                  </div>
                 </div>
               </div>
-            </div>
+            </details>
           </div>
         </div>
       </div>
@@ -690,7 +708,7 @@
       <div id="apiModalPanelText" class="p-5 overflow-y-auto flex-1 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-500/10 border border-indigo-500/30 rounded-xl px-4 py-3">
           <div class="text-xs text-indigo-200">
-            <strong>Khusus Generate Teks:</strong> Prompt Generator, Saran Judul SEO, dan Short Video Hook Generator menggunakan model <code>gemini-3.5-flash-lite</code> (Gratis).
+            <strong>Khusus Generate Teks & Racik Prompt Visual:</strong> Prompt Generator, Saran Judul SEO, Short Video Hook Generator, dan peracik prompt gambar memakai <code>gemini-3.5-flash-lite</code> (Gratis).
           </div>
           <button type="button" id="btnTestAllApis" onclick="testAllApiKeys()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition cursor-pointer shrink-0">
             🩺 Cek Semua API Teks
@@ -724,7 +742,7 @@
       <!-- PANEL 2: API GAMBAR (CLOUDFLARE WORKERS & POLLINATIONS.AI) -->
       <div id="apiModalPanelImage" class="hidden p-5 overflow-y-auto flex-1 space-y-5">
         <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-4 py-3 text-xs text-emerald-200">
-          <strong>Khusus Generate Gambar Thumbnail (100% Gratis):</strong> Terpisah dari Gemini API agar tidak terkena batas kuota Free Tier. Anda dapat menggunakan <strong>Pollinations.ai</strong> (tanpa API key) atau <strong>Cloudflare Workers AI</strong> (±170 gambar FLUX gratis/hari).
+          <strong>Khusus Generate Gambar Thumbnail (100% Gratis):</strong> Menggunakan <strong>Cloudflare Workers AI</strong> (±170 gambar FLUX gratis/hari) atau <strong>Pollinations.ai</strong> (tanpa API key).
         </div>
 
         <!-- Prioritas Mesin Gambar -->
@@ -732,8 +750,8 @@
           <label for="modalImageProvider" class="block text-xs font-bold text-white">Prioritas Mesin Gambar Utama</label>
           <select id="modalImageProvider" class="w-full rounded-xl bg-studio-card border border-studio-border text-xs sm:text-sm text-slate-200 px-3.5 py-2.5 outline-none focus:border-indigo-500 cursor-pointer">
             <option value="auto">Otomatis (Pakai Cloudflare Workers jika diisi, lalu fallback ke Pollinations.ai)</option>
-            <option value="pollinations">Pollinations.ai Saja (Langsung Jalan Tanpa API Key)</option>
             <option value="cloudflare">Cloudflare Workers AI Saja (@cf/black-forest-labs/flux-1-schnell)</option>
+            <option value="pollinations">Pollinations.ai Saja (Langsung Jalan Tanpa API Key)</option>
           </select>
         </div>
 
@@ -763,17 +781,17 @@
           </div>
 
           <details class="rounded-lg bg-studio-card border border-studio-border p-3 text-xs text-slate-300">
-            <summary class="cursor-pointer font-semibold text-indigo-300">Lihat Kode Cloudflare Worker (15 Baris — Copy & Paste ke Dashboard Cloudflare)</summary>
+            <summary class="cursor-pointer font-semibold text-indigo-300">Lihat Kode Cloudflare Worker (Siap Pakai — Tanpa num_steps)</summary>
             <pre class="mt-2 p-2.5 rounded bg-studio-bg text-[11px] font-mono text-emerald-300 overflow-x-auto select-all">export default {
   async fetch(request, env) {
-    const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type, Authorization", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+    const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type, Authorization", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" };
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
-    const { prompt, steps = 4 } = await request.json();
-    const res = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt, num_steps: steps });
+    if (request.method === "GET") return new Response(JSON.stringify({ status: "OK", model: "flux-1-schnell" }), { headers: { ...cors, "Content-Type": "application/json" } });
+    const { prompt } = await request.json();
+    const res = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt });
     return new Response(JSON.stringify({ image: res.image }), { headers: { ...cors, "Content-Type": "application/json" } });
   }
 };</pre>
-            <p class="mt-1.5 text-[11px] text-slate-400">Di Cloudflare Dashboard → Workers & Pages → Create Worker → Paste kode di atas → Settings → Bindings → Add <strong>Workers AI</strong> dengan nama variabel <code>AI</code>.</p>
           </details>
         </div>
 
@@ -832,15 +850,25 @@
     const IDB_STORE = "api_keys_store";
     const IDB_RECORD_KEY = "gemini_keys";
     const IDB_IMAGE_CONFIG_KEY = "free_image_config";
+    const IDB_SAVED_CHARACTER_KEY = "saved_character_dataurl";
     const GEMINI_TEXT_MODEL = "gemini-3.5-flash-lite";
 
     let apiKeysStore = [];
     let imageApiConfig = {
-      provider: 'auto', // 'auto' | 'pollinations' | 'cloudflare'
+      provider: 'auto',
       cfWorkerUrl: '',
       cfWorkerToken: '',
       pollinationsModel: 'flux',
       pollinationsApiKey: ''
+    };
+
+    // Konteks aktif dari Tab 1 atau Tab 2 untuk diracik otomatis ke Thumbnail
+    let activeThumbnailContext = {
+      sourceTab: '',
+      title: '',
+      themeOrSeries: '',
+      visualStyleDesc: '',
+      summaryOrPrompt: ''
     };
 
     function openVaultDB() {
@@ -882,6 +910,18 @@
       } catch (e) {
         return null;
       }
+    }
+
+    async function removeFromIndexedDB(keyName) {
+      try {
+        const db = await openVaultDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).delete(keyName);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {}
     }
 
     async function requestPersistentStorage() {
@@ -1031,7 +1071,7 @@
         await saveApiKeysToLocal();
       }
 
-      // 2. Load Image API Config (Cloudflare Workers & Pollinations.ai)
+      // 2. Load Image API Config
       let loadedImgCfg = null;
       try {
         const rawImg = localStorage.getItem(STORAGE_IMAGE_CONFIG);
@@ -1044,6 +1084,16 @@
 
       if (loadedImgCfg && typeof loadedImgCfg === 'object') {
         imageApiConfig = { ...imageApiConfig, ...loadedImgCfg };
+      }
+
+      // 3. Load Saved Character Photo from IndexedDB
+      const savedCharDataUrl = await readFromIndexedDB(IDB_SAVED_CHARACTER_KEY);
+      if (savedCharDataUrl) {
+        try {
+          rawCharImageObj = await loadImageAsync(savedCharDataUrl);
+          document.getElementById('btnClearChar').classList.remove('hidden');
+          await reprocessCharacterMode();
+        } catch (e) {}
       }
 
       syncImageConfigInputs();
@@ -1109,7 +1159,7 @@
         const res = await fetch(url, {
           method: 'POST',
           headers,
-          body: JSON.stringify({ prompt: 'minimalist dark blue studio background', steps: 2 })
+          body: JSON.stringify({ prompt: 'minimalist dark blue studio background' })
         });
         const data = await res.json();
         if (res.ok && data.image) {
@@ -1349,7 +1399,7 @@
     }
 
     // =========================================================================
-    // PROMPT GENERATOR LOGIC
+    // PROMPT GENERATOR LOGIC (TAB 1)
     // =========================================================================
     const VISUAL_STYLES = {
       pixar: "3D animated film style inspired by Disney and Pixar, featuring expressive stylized characters with large emotive eyes, soft cinematic lighting, warm vibrant colors, rich textures, and smooth depth of field. Strictly non-photorealistic.",
@@ -1520,19 +1570,140 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
       return null;
     }
 
-    function sendTitleToThumbnailTab(fullTitle) {
-      const cleanPart = fullTitle.split('|')[0].replace(/#Shorts/gi, '').trim().toUpperCase();
-      const words = cleanPart.split(' ');
+    // =========================================================================
+    // BRIDGING TAB 1 & TAB 2 -> TAB 3 (OTOMATIS RACIK PROMPT VISUAL GAMBAR)
+    // =========================================================================
+    async function sendTitleToThumbnailTab(fullTitle, sourceTab = 'tab1') {
+      const cleanPart = fullTitle.split('|')[0].replace(/#Shorts/gi, '').trim();
+      const upperTitle = cleanPart.toUpperCase();
+      const words = upperTitle.split(' ');
+
       if (words.length <= 3) {
-        document.getElementById('thumbLine1').value = cleanPart;
+        document.getElementById('thumbLine1').value = upperTitle;
         document.getElementById('thumbLine2').value = '';
       } else {
         const mid = Math.ceil(words.length / 2);
         document.getElementById('thumbLine1').value = words.slice(0, mid).join(' ');
         document.getElementById('thumbLine2').value = words.slice(mid).join(' ');
       }
+
+      // Kumpulkan konteks dari Tab 1 atau Tab 2
+      const seriesName = document.getElementById('seriesName').value.trim() || 'Beda Sudut Pandang';
+      const visualStyleText = document.getElementById('col1Output').value.trim();
+
+      if (sourceTab === 'tab2') {
+        const outlineRaw = document.getElementById('outline-input').value.trim();
+        const activeHook = hookState.generatedHooks?.[hookState.selectedHookIndex]?.hookText || '';
+        const selectedStyleObj = HOOK_STYLES.find(s => s.id === hookState.selectedStyle);
+
+        activeThumbnailContext = {
+          sourceTab: 'Tab 2 (Short Video Hook Generator)',
+          title: cleanPart,
+          themeOrSeries: `${seriesName} — ${selectedStyleObj ? selectedStyleObj.name : 'Short Video'}`,
+          visualStyleDesc: visualStyleText,
+          summaryOrPrompt: [activeHook, outlineRaw].filter(Boolean).join('\n')
+        };
+        document.getElementById('thumbAspect').value = '9:16';
+        changeCanvasAspect(false);
+      } else {
+        const customPromptCol2 = document.getElementById('col2Output').value.trim();
+        const extraNotes = document.getElementById('extraNotes').value.trim();
+
+        activeThumbnailContext = {
+          sourceTab: 'Tab 1 (Prompt Generator)',
+          title: cleanPart,
+          themeOrSeries: seriesName,
+          visualStyleDesc: visualStyleText,
+          summaryOrPrompt: [extraNotes, customPromptCol2].filter(Boolean).join('\n')
+        };
+      }
+
+      document.getElementById('thumbTopTag').value = seriesName.toUpperCase();
       switchMainTab('thumbnail');
-      showToast('Judul dikirim ke Thumbnail Generator!', 'success');
+
+      // Tampilkan badge sumber konteks
+      const ctxBadge = document.getElementById('thumbContextBadge');
+      ctxBadge.classList.remove('hidden');
+      ctxBadge.innerHTML = `<strong>Sumber Konteks:</strong> ${escapeHtml(activeThumbnailContext.sourceTab)} • <strong>Judul:</strong> "${escapeHtml(cleanPart)}"`;
+
+      // Otomatis generate prompt visual gambar sesuai judul & tema
+      await autoBuildVisualPromptFromContext();
+    }
+
+    async function autoBuildVisualPromptFromContext() {
+      const promptTextarea = document.getElementById('aiImagePrompt');
+      const status = document.getElementById('thumbStatus');
+      const refreshBtn = document.getElementById('btnRefreshVisualPrompt');
+
+      const title = activeThumbnailContext.title || document.getElementById('thumbLine1').value.trim() || currentTopicEnglish;
+      const theme = activeThumbnailContext.themeOrSeries || document.getElementById('seriesName').value.trim() || 'Cinematic Storytelling';
+      const styleHint = activeThumbnailContext.visualStyleDesc || document.getElementById('col1Output').value.trim();
+      const contextBody = activeThumbnailContext.summaryOrPrompt || document.getElementById('col2Output').value.trim() || document.getElementById('outline-input').value.trim();
+
+      const candidateKeys = getOrderedCandidateTextKeys();
+      if (candidateKeys.length === 0) {
+        promptTextarea.value = `Cinematic dramatic YouTube thumbnail background scene illustrating "${title}" (${theme}), ${styleHint ? styleHint.slice(0, 140) : 'rich atmospheric lighting, vibrant colors'}, clean composition leaving space for host portrait on the side, ultra detailed, no text, no watermark`;
+        status.textContent = '✓ Prompt visual latar disusun dari judul & tema. Klik "✨ Generate Gambar AI" untuk membuat gambar.';
+        return;
+      }
+
+      if (refreshBtn) {
+        refreshBtn.disabled = true;
+        refreshBtn.innerHTML = '<span>⏳ Meracik...</span>';
+      }
+      status.textContent = '⏳ Gemini sedang meracik prompt visual latar thumbnail sesuai judul & tema...';
+      promptTextarea.value = '⏳ Sedang meracik deskripsi visual gambar berdasarkan judul dan materi...';
+
+      const metaPrompt = `Anda adalah art director thumbnail YouTube profesional.
+Buatlah 1 prompt gambar AI berbahasa Inggris (untuk model FLUX / Diffusion) berdasarkan data video berikut:
+- Judul Video: "${title}"
+- Tema / Segmen: "${theme}"
+- Gaya Visual Pilihan: "${styleHint}"
+- Ringkasan / Materi Video: "${contextBody.slice(0, 900)}"
+
+Aturan wajib:
+1. Gambarkan adegan visual yang kuat, dramatis, emosional, dan relevan dengan inti cerita/topik di atas.
+2. Ikuti nuansa gaya visual pilihan di atas (misalnya 3D Pixar, dark comic, anime, atau cinematic illustration).
+3. Sisakan ruang komposisi yang bersih di sisi kiri/kanan agar foto karakter/host yang di-upload user dapat ditempel dengan jelas di depan latar.
+4. DILARANG menyertakan tulisan, huruf, angka, atau watermark di dalam prompt gambar ("no text, no letters, no watermark").
+5. Kembalikan HANYA teks prompt berbahasa Inggris saja (1 paragraf padat maksimal 65 kata), tanpa tanda kutip dan tanpa penjelasan tambahan.`;
+
+      let generatedVisualPrompt = '';
+      for (const keyItem of candidateKeys) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TEXT_MODEL}:generateContent?key=${encodeURIComponent(keyItem.key)}`;
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: metaPrompt }] }],
+              generationConfig: { temperature: 0.7, maxOutputTokens: 180 }
+            })
+          });
+          const data = await res.json();
+          const textOut = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          if (textOut) {
+            generatedVisualPrompt = textOut.replace(/^["']|["']$/g, '');
+            break;
+          }
+        } catch (e) {}
+      }
+
+      if (refreshBtn) {
+        refreshBtn.disabled = false;
+        refreshBtn.innerHTML = '<i data-lucide="refresh-cw" class="w-3 h-3"></i><span>Racik Ulang Prompt</span>';
+        lucide.createIcons();
+      }
+
+      if (generatedVisualPrompt) {
+        promptTextarea.value = generatedVisualPrompt;
+        const charInfo = rawCharImageObj ? 'Karakter foto Anda sudah terpasang.' : 'Upload foto karakter Anda di panel 2 jika ingin menampilkan wajah.';
+        status.textContent = `✅ Prompt visual otomatis siap! ${charInfo} Klik "✨ Generate Gambar AI".`;
+        showToast('Prompt visual thumbnail otomatis diracik dari judul & tema!', 'success');
+      } else {
+        promptTextarea.value = `Cinematic dramatic YouTube thumbnail background scene illustrating "${title}" (${theme}), rich volumetric lighting, atmospheric depth, clean framing for host portrait overlay, ultra detailed, no text, no watermark`;
+        status.textContent = '✓ Prompt visual disusun. Klik "✨ Generate Gambar AI" untuk membuat gambar.';
+      }
     }
 
     async function generatePromptTab() {
@@ -1625,7 +1796,7 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
         useThumbBtn.type = 'button';
         useThumbBtn.className = 'px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold transition cursor-pointer';
         useThumbBtn.textContent = 'Pakai di Thumbnail';
-        useThumbBtn.onclick = () => sendTitleToThumbnailTab(title);
+        useThumbBtn.onclick = () => sendTitleToThumbnailTab(title, 'tab1');
 
         const copyBtn = document.createElement('button');
         copyBtn.type = 'button';
@@ -1655,7 +1826,7 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
     }
 
     // =========================================================================
-    // SHORT VIDEO HOOK GENERATOR LOGIC (ON-DEMAND VIA GEMINI TEXT API)
+    // SHORT VIDEO HOOK GENERATOR LOGIC (TAB 2)
     // =========================================================================
     const HOOK_STYLES = [
       {
@@ -1968,7 +2139,7 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
             <span class="leading-snug">${escapeHtml(title)}</span>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="sendTitleToThumbnailTab(${JSON.stringify(title).replace(/"/g, '&quot;')})"
+            <button type="button" onclick="sendTitleToThumbnailTab(${JSON.stringify(title).replace(/"/g, '&quot;')}, 'tab2')"
               class="px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold transition cursor-pointer">
               Pakai di Thumbnail
             </button>
@@ -2101,7 +2272,7 @@ Kembalikan HANYA JSON murni dengan struktur persis berikut:
     }
 
     // =========================================================================
-    // THUMBNAIL GENERATOR (FREE IMAGE API: CLOUDFLARE WORKERS + POLLINATIONS)
+    // THUMBNAIL GENERATOR (FREE IMAGE API + SAVED CHARACTER OVERLAY)
     // =========================================================================
     let bgImageObj = null;
     let rawCharImageObj = null;
@@ -2189,7 +2360,19 @@ Kembalikan HANYA JSON murni dengan struktur persis berikut:
 
       const dataUrl = await fileToDataUrl(file);
       rawCharImageObj = await loadImageAsync(dataUrl);
+      await writeToIndexedDB(IDB_SAVED_CHARACTER_KEY, dataUrl);
+      document.getElementById('btnClearChar').classList.remove('hidden');
       await reprocessCharacterMode();
+    }
+
+    async function clearSavedCharacter() {
+      rawCharImageObj = null;
+      charImageObj = null;
+      document.getElementById('thumbCharUpload').value = '';
+      document.getElementById('btnClearChar').classList.add('hidden');
+      await removeFromIndexedDB(IDB_SAVED_CHARACTER_KEY);
+      renderThumbnail();
+      showToast('Foto karakter dihapus.', 'info');
     }
 
     async function reprocessCharacterMode() {
@@ -2202,18 +2385,18 @@ Kembalikan HANYA JSON murni dengan struktur persis berikut:
       if (mode === 'raw') {
         charImageObj = rawCharImageObj;
         renderThumbnail();
-        status.textContent = '✓ Foto referensi siap digunakan.';
-        hint.textContent = 'Foto wajah dipasang di depan latar belakang pada canvas.';
+        status.textContent = '✓ Foto karakter siap digunakan.';
+        hint.textContent = 'Foto karakter dipasang di depan latar belakang hasil AI pada canvas.';
         return;
       }
 
-      status.textContent = '⏳ Memisahkan subjek manusia dari latar belakang (MediaPipe AI)...';
+      status.textContent = '⏳ Memisahkan karakter manusia dari latar belakang (MediaPipe AI)...';
       try {
         if (window.segmentPersonImage) {
           const cutoutDataUrl = await window.segmentPersonImage(rawCharImageObj);
           charImageObj = await loadImageAsync(cutoutDataUrl);
           renderThumbnail();
-          status.textContent = '✅ Background foto berhasil dipotong!';
+          status.textContent = '✅ Background foto karakter berhasil dipotong & siap digabungkan!';
         } else {
           throw new Error('Model belum siap');
         }
@@ -2239,8 +2422,7 @@ Kembalikan HANYA JSON murni dengan struktur persis berikut:
         body: JSON.stringify({
           prompt: promptText,
           width,
-          height,
-          steps: 4
+          height
         })
       });
 
@@ -2269,14 +2451,11 @@ Kembalikan HANYA JSON murni dengan struktur persis berikut:
         `https://gen.pollinations.ai/image/${encodedPrompt}?width=${width}&height=${height}&model=${model}&seed=${seed}&nologo=true${apiKeyParam}`
       ];
 
-      let lastErr = null;
       for (const imgUrl of endpoints) {
         try {
           const img = await loadImageAsync(imgUrl);
           return img;
-        } catch (err) {
-          lastErr = err;
-        }
+        } catch (err) {}
       }
       throw new Error('Server Pollinations.ai sedang sibuk atau membatasi permintaan sementara.');
     }
@@ -2311,10 +2490,9 @@ Kembalikan HANYA JSON murni dengan struktur persis berikut:
           generatedImg = await generateWithPollinations(cleanPrompt, width, height);
           usedSource = 'Pollinations.ai';
         } else {
-          // Mode Otomatis: Coba Cloudflare Worker jika URL terisi, lalu Pollinations.ai
           if (imageApiConfig.cfWorkerUrl) {
             try {
-              status.textContent = '✨ Mencoba Cloudflare Workers AI (FLUX)...';
+              status.textContent = '✨ Menghubungi Cloudflare Workers AI (FLUX)...';
               generatedImg = await generateWithCloudflareWorker(cleanPrompt, width, height);
               usedSource = 'Cloudflare Workers AI';
             } catch (cfErr) {
@@ -2331,14 +2509,15 @@ Kembalikan HANYA JSON murni dengan struktur persis berikut:
 
         bgImageObj = generatedImg;
         renderThumbnail();
-        status.textContent = `✅ Gambar latar berhasil dibuat gratis via ${usedSource}! Silakan sesuaikan teks & foto wajah Anda.`;
-        showToast(`Gambar berhasil dibuat via ${usedSource}!`, 'success');
+        const charNote = charImageObj ? ' dan otomatis digabungkan dengan karakter Anda!' : '!';
+        status.textContent = `✅ Gambar latar berhasil dibuat via ${usedSource}${charNote}`;
+        showToast(`Thumbnail selesai dibuat via ${usedSource}!`, 'success');
       } catch (err) {
         status.textContent = `❌ ${err.message}`;
-        showToast('Gagal generate gambar AI. Coba klik ulang atau atur API Gambar.', 'info');
+        showToast('Gagal generate gambar AI. Coba klik ulang atau periksa pengaturan API Gambar.', 'info');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i data-lucide="sparkles" class="w-4 h-4"></i><span>✨ Generate Gambar AI Gratis</span>';
+        btn.innerHTML = '<i data-lucide="sparkles" class="w-4 h-4"></i><span>✨ Generate Gambar AI</span>';
         lucide.createIcons();
       }
     }
