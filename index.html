@@ -305,16 +305,83 @@
     .title-actions { display: flex; gap: 6px; flex-shrink: 0; }
     .hint { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
 
-    /* MULTI API KEY MANAGER */
-    .api-manager-body {
+    /* MODAL POP-UP PENGATURAN MULTI-API KEY */
+    .modal-overlay {
       display: none;
-      margin-top: 14px;
-      border-top: 1px solid var(--border);
-      padding-top: 14px;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(4px);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
 
-    .api-manager-body.open {
-      display: block;
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 760px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: #162032;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .modal-close-btn {
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-close-btn:hover {
+      background: #475569;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      background: #162032;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .api-list {
@@ -322,7 +389,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin-top: 12px;
+      margin-top: 14px;
     }
 
     .api-item {
@@ -352,7 +419,7 @@
 
     .api-key-mask {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       color: #e2e8f0;
     }
 
@@ -462,7 +529,7 @@
       <div class="subtitle">By Buana Media</div>
     </div>
     <div class="header-actions">
-      <button class="btn btn-secondary" onclick="toggleApiManager()">
+      <button class="btn btn-secondary" onclick="openApiModal()">
         🔑 Pengaturan API Key (<span id="apiKeyCountBadge">0</span>)
       </button>
 
@@ -477,48 +544,6 @@
       </button>
     </div>
   </header>
-
-  <!-- PENGATURAN MULTI-API KEY GEMINI (DISIMPAN LOKAL) -->
-  <div class="card" id="apiManagerCard">
-    <div class="card-header" style="margin-bottom:0; cursor:pointer;" onclick="toggleApiManager()">
-      <div>
-        <span class="badge">Manajemen API Key Lokal</span>
-        <label style="margin-top:6px; margin-bottom:0;">Pengaturan Multi-API Key Gemini (Otomatis Simpan di Browser & Rotasi Limit)</label>
-      </div>
-      <div style="display:flex; gap:8px; align-items:center;" onclick="event.stopPropagation()">
-        <button type="button" class="btn btn-warning btn-sm" id="btnTestAllApis" onclick="testAllApiKeys()">
-          🩺 Cek Semua API
-        </button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleApiManager()" id="btnToggleApiPanel">
-          Buka Panel
-        </button>
-      </div>
-    </div>
-
-    <div class="api-manager-body open" id="apiManagerBody">
-      <div class="row-2" style="align-items: end;">
-        <div class="form-group" style="margin-bottom:0;">
-          <label for="newApiKeyInput">Tambah Gemini API Key (Bisa tempel 1 atau banyak baris sekaligus)</label>
-          <textarea id="newApiKeyInput" style="min-height: 68px;" autocomplete="off"></textarea>
-        </div>
-        <div class="form-group" style="margin-bottom:0;">
-          <label for="newApiLabelInput">Label / Nama Akun API (Opsional)</label>
-          <input type="text" id="newApiLabelInput" autocomplete="off" style="margin-bottom: 8px;">
-          <div style="display:flex; gap:8px;">
-            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="addApiKeys()">
-              ➕ Simpan API Key
-            </button>
-            <button type="button" class="btn btn-danger btn-sm" onclick="clearAllApiKeys()">
-              Hapus Semua
-            </button>
-          </div>
-        </div>
-      </div>
-      <div class="hint">Semua API Key disimpan secara lokal di browser Anda (<code>localStorage</code>). Saat melakukan generate, sistem otomatis memakai key yang aktif dan berpindah ke key berikutnya jika terkena limit kuota.</div>
-
-      <ul class="api-list" id="apiKeyList"></ul>
-    </div>
-  </div>
 
   <!-- INPUT SECTION -->
   <div class="card">
@@ -789,6 +814,53 @@
   </div>
 </div>
 
+<!-- POP-UP MODAL PENGATURAN MULTI-API KEY GEMINI -->
+<div class="modal-overlay" id="apiModalOverlay" onclick="handleModalBackdropClick(event)">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="modal-header">
+      <div>
+        <span class="badge">Penyimpanan Lokal Browser</span>
+        <div class="modal-title" id="apiModalTitle" style="margin-top:4px;">Pengaturan & Cek Koneksi Multi-API Key Gemini</div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button type="button" class="btn btn-warning btn-sm" id="btnTestAllApis" onclick="testAllApiKeys()">
+          🩺 Cek Semua API
+        </button>
+        <button type="button" class="modal-close-btn" onclick="closeApiModal()" title="Tutup">✕</button>
+      </div>
+    </div>
+
+    <div class="modal-body">
+      <div class="row-2" style="align-items: end;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="newApiKeyInput">Input Gemini API Key (Bisa tempel 1 atau banyak baris sekaligus)</label>
+          <textarea id="newApiKeyInput" style="min-height: 74px;" autocomplete="off"></textarea>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="newApiLabelInput">Label / Nama Akun API (Opsional)</label>
+          <input type="text" id="newApiLabelInput" autocomplete="off" style="margin-bottom: 8px;">
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="addApiKeys()">
+              ➕ Simpan & Cek API
+            </button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="clearAllApiKeys()">
+              Hapus Semua
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="hint">Semua API Key tersimpan otomatis di browser Anda (<code>localStorage</code>). Saat melakukan generate, aplikasi memakai key aktif dan berpindah ke key berikutnya jika terkena limit kuota.</div>
+
+      <ul class="api-list" id="apiKeyList"></ul>
+    </div>
+
+    <div class="modal-footer">
+      <span class="hint" style="margin:0;">Tips: Tekan <strong>Cek Koneksi</strong> untuk memastikan key mendukung teks & generate gambar.</span>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeApiModal()">Selesai & Tutup</button>
+    </div>
+  </div>
+</div>
+
 <script>
   const GOOGLE_CLIENT_ID = "423132568683-j5nhd11sh0ldodt9c3h1u25nu60t4uu6.apps.googleusercontent.com";
   const GEMINI_OAUTH_SCOPE = "https://www.googleapis.com/auth/generative-language.retriever https://www.googleapis.com/auth/userinfo.email";
@@ -798,7 +870,6 @@
   let googleAccessToken = null;
   let googleTokenExpiry = 0;
 
-  // Struktur item: { id, key, label, status, statusText, imageCapable, revealed }
   let apiKeysStore = [];
 
   const VISUAL_STYLES = {
@@ -832,6 +903,27 @@
     initGoogleOAuth();
   });
 
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeApiModal();
+  });
+
+  // ==========================================
+  // MODAL POP-UP CONTROLS
+  // ==========================================
+  function openApiModal() {
+    document.getElementById('apiModalOverlay').classList.add('open');
+  }
+
+  function closeApiModal() {
+    document.getElementById('apiModalOverlay').classList.remove('open');
+  }
+
+  function handleModalBackdropClick(event) {
+    if (event.target.id === 'apiModalOverlay') {
+      closeApiModal();
+    }
+  }
+
   // ==========================================
   // MULTI-API KEY MANAGER & CONNECTION TESTER
   // ==========================================
@@ -841,7 +933,6 @@
       if (raw) {
         apiKeysStore = JSON.parse(raw);
       } else {
-        // Migrasi jika sebelumnya pernah simpan single key
         const legacyKey = localStorage.getItem('bm_gemini_api_key');
         if (legacyKey) {
           apiKeysStore = [{
@@ -870,13 +961,6 @@
     updateEngineStatusHint();
   }
 
-  function toggleApiManager() {
-    const body = document.getElementById('apiManagerBody');
-    const btn = document.getElementById('btnToggleApiPanel');
-    body.classList.toggle('open');
-    btn.textContent = body.classList.contains('open') ? 'Tutup Panel' : 'Buka Panel';
-  }
-
   function addApiKeys() {
     const rawInput = document.getElementById('newApiKeyInput').value.trim();
     const customLabel = document.getElementById('newApiLabelInput').value.trim();
@@ -885,7 +969,6 @@
       return;
     }
 
-    // Pisahkan berdasarkan baris baru, koma, atau spasi
     const parsedKeys = rawInput
       .split(/[\n,\s]+/)
       .map(k => k.trim())
@@ -924,7 +1007,6 @@
     renderApiKeyList();
 
     if (addedCount > 0) {
-      // Langsung cek koneksi key yang baru ditambahkan
       const newlyAdded = apiKeysStore.slice(-addedCount);
       newlyAdded.forEach(item => testSingleApiKey(item.id));
     }
@@ -1025,7 +1107,6 @@
     renderApiKeyList();
 
     try {
-      // 1. Cek endpoint Teks (gemini-2.5-flash)
       const resText = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(item.key)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1046,7 +1127,6 @@
         return;
       }
 
-      // 2. Cek ketersediaan model Gambar pada daftar model key ini
       const resModels = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(item.key)}`);
       const dataModels = await resModels.json();
       const modelNames = (dataModels.models || []).map(m => m.name || '');
@@ -1090,7 +1170,6 @@
 
   function getOrderedCandidateKeys(preferImage = false) {
     if (apiKeysStore.length === 0) return [];
-    // Urutkan: yang status 'ok' dan imageCapable dulu, lalu 'untested'/'warn', terakhir 'error'
     return [...apiKeysStore].sort((a, b) => {
       const score = (k) => {
         if (preferImage && k.status === 'ok' && k.imageCapable) return 0;
@@ -1296,7 +1375,6 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
   "ai_image_prompt": "Deskripsi gambar thumbnail YouTube sinematik dan dramatis dalam bahasa Indonesia yang menggambarkan topik video ini secara visual"
 }`;
 
-    // Coba setiap API key yang tersimpan secara berurutan jika gagal/limit
     for (const keyItem of candidateKeys) {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(keyItem.key)}`;
       try {
@@ -1339,7 +1417,6 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
       } catch (e) {}
     }
 
-    // Fallback ke OAuth Google jika ada
     if (hasValidToken()) {
       try {
         const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
@@ -1688,7 +1765,7 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
   async function callGeminiImageGenerator(promptText, aspectRatio, includeFaceRef) {
     const candidates = getOrderedCandidateKeys(true);
     if (candidates.length === 0) {
-      return { url: null, error: 'Tambahkan minimal satu Gemini API Key pada Pengaturan API Key di bagian atas halaman.' };
+      return { url: null, error: 'Belum ada API Key. Klik tombol "Pengaturan API Key" di pojok kanan atas untuk menambahkan.' };
     }
 
     let lastError = 'Semua API Key gagal menghasilkan gambar.';
@@ -1719,6 +1796,11 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
   }
 
   async function generateAiThumbnailBg() {
+    if (apiKeysStore.length === 0) {
+      openApiModal();
+      return;
+    }
+
     const btn = document.getElementById('btnGenThumbAi');
     const status = document.getElementById('thumbStatus');
     const aspect = document.getElementById('thumbAspect').value;
