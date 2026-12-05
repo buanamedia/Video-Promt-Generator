@@ -1,12 +1,47 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Video Promt Generator - By Buana Media</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video Studio Suite — By Buana Media</title>
 
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
   <!-- Google Identity Services (OAuth 2.0 tanpa Firebase) -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            studio: {
+              bg: '#0B0F19',
+              card: '#131A29',
+              surface: '#1A2236',
+              border: '#26314A',
+              accent: '#4F46E5',
+              accentHover: '#4338CA',
+              emerald: '#10B981',
+              amber: '#F59E0B',
+              purple: '#8B5CF6',
+            }
+          }
+        }
+      }
+    }
+  </script>
 
   <!-- MediaPipe Selfie Segmentation (Resmi Google) -->
   <script type="module">
@@ -58,1313 +93,1153 @@
   </script>
 
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-      --accent: #8b5cf6;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    }
-
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      padding: 24px 16px;
-    }
-
-    .container {
-      max-width: 1080px;
-      margin: 0 auto;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .brand h1 {
-      font-size: 1.8rem;
-      font-weight: 700;
-      background: linear-gradient(90deg, #60a5fa, #a78bfa);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .brand .subtitle {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .user-pill {
-      display: none;
-      align-items: center;
-      gap: 8px;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.83rem;
-      color: #6ee7b7;
-    }
-
-    .btn-google {
-      background-color: #ffffff;
-      color: #1e293b;
-      border: 1px solid #cbd5e1;
-      font-weight: 600;
-    }
-
-    .btn-google:hover {
-      background-color: #f1f5f9;
-    }
-
-    .card {
-      background-color: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
-    }
-
-    .form-group {
-      margin-bottom: 14px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 5px;
-      color: #e2e8f0;
-    }
-
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-
-    .row-3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 14px;
-    }
-
-    .row-4 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr 1fr;
-      gap: 14px;
-    }
-
-    @media (max-width: 860px) {
-      .row-4, .row-3 { grid-template-columns: 1fr 1fr; }
-    }
-
-    @media (max-width: 600px) {
-      .row-2, .row-3, .row-4 { grid-template-columns: 1fr; }
-    }
-
-    input[type="text"],
-    input[type="password"],
-    input[type="file"],
-    select,
-    textarea {
-      width: 100%;
-      background-color: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 13px;
-      color: var(--text);
-      font-size: 0.9rem;
-    }
-
     input[type="color"] {
       width: 100%;
       height: 38px;
-      background-color: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      background-color: #0B0F19;
+      border: 1px solid #26314A;
+      border-radius: 0.75rem;
       padding: 3px;
       cursor: pointer;
-    }
-
-    textarea {
-      resize: vertical;
-      min-height: 150px;
-      font-size: 0.9rem;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      background-color: var(--primary);
-      color: white;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 16px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn:hover { background-color: var(--primary-hover); }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-full { width: 100%; }
-    .btn-secondary { background-color: #334155; }
-    .btn-secondary:hover { background-color: #475569; }
-    .btn-success { background-color: var(--success); }
-    .btn-warning { background-color: var(--warning); color: #0f172a; }
-    .btn-accent { background-color: var(--accent); }
-    .btn-danger {
-      background-color: rgba(239, 68, 68, 0.2);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.4);
-    }
-    .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 6px; }
-    .btn-copy.copied { background-color: var(--success) !important; }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .badge {
-      display: inline-block;
-      background: rgba(139, 92, 246, 0.2);
-      color: #c4b5fd;
-      border: 1px solid rgba(139, 92, 246, 0.4);
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-    }
-
-    .video-preview-info {
-      display: none;
-      background: rgba(59, 130, 246, 0.1);
-      border: 1px solid rgba(59, 130, 246, 0.3);
-      border-radius: 8px;
-      padding: 10px 14px;
-      margin-top: 12px;
-      font-size: 0.85rem;
-      color: #93c5fd;
-    }
-
-    .title-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .title-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      background-color: #0f172a;
-      border: 1px solid var(--border);
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 0.92rem;
-    }
-
-    .title-actions { display: flex; gap: 6px; flex-shrink: 0; }
-    .hint { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
-
-    /* MODAL POP-UP PENGATURAN MULTI-API KEY */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.82);
-      backdrop-filter: blur(4px);
-      z-index: 9999;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-overlay.open {
-      display: flex;
-    }
-
-    .modal-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      width: 100%;
-      max-width: 760px;
-      max-height: 88vh;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
-      overflow: hidden;
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border);
-      background: #162032;
-      gap: 12px;
-    }
-
-    .modal-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: #f8fafc;
-    }
-
-    .modal-close-btn {
-      background: #334155;
-      color: #f8fafc;
-      border: none;
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .modal-close-btn:hover {
-      background: #475569;
-    }
-
-    .modal-body {
-      padding: 18px 20px;
-      overflow-y: auto;
-      flex: 1;
-    }
-
-    .modal-footer {
-      padding: 12px 20px;
-      border-top: 1px solid var(--border);
-      background: #162032;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .api-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    .api-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      flex-wrap: wrap;
-    }
-
-    .api-item.active-key {
-      border-color: var(--primary);
-      background: rgba(59, 130, 246, 0.08);
-    }
-
-    .api-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 220px;
-      flex: 1;
-    }
-
-    .api-key-mask {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.85rem;
-      color: #e2e8f0;
-    }
-
-    .status-pill {
-      display: inline-block;
-      font-size: 0.73rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-weight: 600;
-      width: fit-content;
-    }
-
-    .status-untested { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
-    .status-testing { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
-    .status-ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
-    .status-warn { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
-    .status-error { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
-
-    /* THUMBNAIL STUDIO */
-    .thumb-layout {
-      display: grid;
-      grid-template-columns: 1.3fr 1fr;
-      gap: 20px;
-      align-items: start;
-    }
-
-    @media (max-width: 900px) {
-      .thumb-layout { grid-template-columns: 1fr; }
-    }
-
-    .canvas-wrapper {
-      background: #020617;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      position: sticky;
-      top: 16px;
     }
 
     canvas {
       max-width: 100%;
       max-height: 460px;
-      border-radius: 6px;
-      background: #0f172a;
-    }
-
-    .thumb-status {
-      font-size: 0.82rem;
-      color: #93c5fd;
-      margin-top: 10px;
-      text-align: center;
-    }
-
-    .range-row { display: flex; align-items: center; gap: 8px; }
-    .range-row input[type="range"] { flex: 1; }
-
-    .preset-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .preset-btn {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      color: #cbd5e1;
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .preset-btn.active {
-      background: rgba(59, 130, 246, 0.2);
-      border-color: var(--primary);
-      color: #fff;
-    }
-
-    .sub-panel {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-
-    .sub-panel-title {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #93c5fd;
-      margin-bottom: 10px;
-      text-transform: uppercase;
+      border-radius: 0.75rem;
+      background: #0B0F19;
     }
   </style>
 </head>
-<body>
+<body class="bg-studio-bg text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
 
-<div class="container">
-  <header>
-    <div class="brand">
-      <h1>Video Promt Generator</h1>
-      <div class="subtitle">By Buana Media</div>
-    </div>
-    <div class="header-actions">
-      <button class="btn btn-secondary" onclick="openApiModal()">
-        🔑 Pengaturan API Key (<span id="apiKeyCountBadge">0</span>)
-      </button>
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-      <div class="user-pill" id="userProfilePill">
-        <span id="userStatusText">✓ Terhubung ke Akun Google</span>
-        <button class="btn btn-danger btn-sm" style="padding:2px 8px; font-size:0.72rem;" onclick="disconnectGoogle()">Putuskan</button>
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 border-b border-studio-border bg-studio-bg/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-blue-600 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Video Content Studio</h1>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">By Buana Media</span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">Prompt Generator • Short Video Hook Generator • Thumbnail AI Studio</p>
+        </div>
       </div>
 
-      <button class="btn btn-google" id="btnGoogleConnect" onclick="connectGoogleAccount()">
-        <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-        Hubungkan Akun Google
-      </button>
+      <!-- Global Connections (API Key Modal & Google OAuth) -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button type="button" onclick="openApiModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-studio-surface hover:bg-slate-800 border border-studio-border text-xs sm:text-sm font-semibold text-slate-200 transition cursor-pointer">
+          <i data-lucide="key-round" class="w-4 h-4 text-amber-400"></i>
+          <span>Pengaturan API Key (<span id="apiKeyCountBadge">0</span>)</span>
+        </button>
+
+        <div id="userProfilePill" class="hidden items-center gap-2 bg-emerald-500/15 border border-emerald-500/35 px-3 py-1.5 rounded-xl text-xs text-emerald-300">
+          <span id="userStatusText">✓ Terhubung ke Akun Google</span>
+          <button type="button" onclick="disconnectGoogle()" class="px-2 py-0.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 text-[11px] font-semibold cursor-pointer">Putuskan</button>
+        </div>
+
+        <button type="button" id="btnGoogleConnect" onclick="connectGoogleAccount()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-xs sm:text-sm font-semibold transition cursor-pointer shadow-sm">
+          <svg width="15" height="15" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          <span>Hubungkan Akun Google</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3 MAIN NAVIGATION TABS -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-3">
+      <nav class="grid grid-cols-1 sm:grid-cols-3 gap-2 p-1.5 rounded-2xl bg-studio-card border border-studio-border" role="tablist">
+        <button type="button" id="tab-btn-prompt" onclick="switchMainTab('prompt')" role="tab" aria-selected="true"
+          class="flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-indigo-600 text-white shadow-lg shadow-indigo-600/25">
+          <span class="w-5 h-5 rounded-md bg-white/20 flex items-center justify-center text-[11px] font-bold">1</span>
+          <i data-lucide="file-video" class="w-4 h-4"></i>
+          <span>Prompt Generator</span>
+        </button>
+
+        <button type="button" id="tab-btn-hook" onclick="switchMainTab('hook')" role="tab" aria-selected="false"
+          class="flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-300 hover:text-white hover:bg-studio-surface">
+          <span class="w-5 h-5 rounded-md bg-studio-bg border border-studio-border flex items-center justify-center text-[11px] font-bold">2</span>
+          <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
+          <span>Short Video Hook Generator</span>
+        </button>
+
+        <button type="button" id="tab-btn-thumbnail" onclick="switchMainTab('thumbnail')" role="tab" aria-selected="false"
+          class="flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-300 hover:text-white hover:bg-studio-surface">
+          <span class="w-5 h-5 rounded-md bg-studio-bg border border-studio-border flex items-center justify-center text-[11px] font-bold">3</span>
+          <i data-lucide="image" class="w-4 h-4 text-purple-400"></i>
+          <span>Thumbnail Generator</span>
+        </button>
+      </nav>
     </div>
   </header>
 
-  <!-- INPUT SECTION -->
-  <div class="card">
-    <div class="row-2">
-      <div class="form-group">
-        <label for="ytUrl">Link Video YouTube Referensi</label>
-        <input type="text" id="ytUrl" autocomplete="off">
-      </div>
-      <div class="form-group">
-        <label for="seriesName">Nama Segmen / Playlist</label>
-        <input type="text" id="seriesName" autocomplete="off" oninput="syncThumbnailBadge()">
-      </div>
-    </div>
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
-    <div class="row-4">
-      <div class="form-group">
-        <label for="voiceGender">Jenis Suara (Gender)</label>
-        <select id="voiceGender">
-          <option value="male">Laki-laki (Male)</option>
-          <option value="female">Perempuan (Female)</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label for="voiceAge">Usia Karakter Suara</label>
-        <select id="voiceAge">
-          <option value="adult">Dewasa (Adult)</option>
-          <option value="young adult">Anak Muda / Remaja (Young Adult)</option>
-          <option value="child">Anak-anak (Child / Kid)</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label for="videoDuration">Target Durasi Video</label>
-        <select id="videoDuration">
-          <option value="auto">Otomatis (Sesuai Materi)</option>
-          <option value="60s">± 1 Menit (YouTube Shorts)</option>
-          <option value="90s">± 1,5 Menit (Shorts Panjang)</option>
-          <option value="3m">± 3 Menit (Singkat & Padat)</option>
-          <option value="5m">± 5 Menit (Standar Menengah)</option>
-          <option value="8m">± 8 Menit (Mendalam / Mid-Roll)</option>
-          <option value="10m">± 10 Menit (Kupas Tuntas)</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label for="episodeNum">Nomor Episode (Opsional)</label>
-        <input type="text" id="episodeNum" autocomplete="off">
-      </div>
-    </div>
-
-    <div class="form-group">
-      <label for="extraNotes">Topik / Poin Pembahasan Spesifik (Opsional)</label>
-      <input type="text" id="extraNotes" autocomplete="off">
-      <div class="hint" id="engineStatusHint">Status Koneksi: Siap.</div>
-    </div>
-
-    <button class="btn btn-full" id="generateBtn" onclick="generateAll()">
-      ⚡ Generate Prompt, Saran Judul & Thumbnail
-    </button>
-
-    <div class="video-preview-info" id="videoMetaBox"></div>
-  </div>
-
-  <!-- OUTPUT 2 KOLOM -->
-  <div class="row-2">
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <span class="badge">Kolom 1</span>
-          <label style="margin-top:6px; margin-bottom:0;">Describe a visual style</label>
+    <!-- ===================================================================== -->
+    <!-- TAB 1: PROMPT GENERATOR                                               -->
+    <!-- ===================================================================== -->
+    <div id="tab-panel-prompt" class="space-y-6">
+      <div class="bg-studio-card border border-studio-border rounded-2xl p-5 sm:p-6 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Tab 1 • Video & SEO Prompt</span>
+            <h2 class="text-base sm:text-lg font-bold text-white mt-1">Generator Prompt Visual, Narasi & Judul YouTube</h2>
+          </div>
+          <button type="button" id="generateBtn" onclick="generatePromptTab()"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold transition shadow-lg shadow-indigo-600/25 cursor-pointer">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>⚡ Generate Prompt & Saran Judul</span>
+          </button>
         </div>
-        <button class="btn btn-secondary btn-sm btn-copy" onclick="copyText('col1Output', this)">Salin</button>
-      </div>
 
-      <div class="form-group" style="margin-bottom: 10px;">
-        <select id="visualStyleSelect" onchange="applyVisualStyle()">
-          <option value="pixar">1. 3D Disney Pixar Animation (Default)</option>
-          <option value="comic_dark">2. 2D Dark Semi-Realistic Comic / Graphic Novel</option>
-          <option value="webtoon_thriller">3. 2D Korean Webtoon / Manhwa Illustration</option>
-          <option value="ghibli">4. 2D Hand-Drawn Anime (Studio Ghibli Style)</option>
-          <option value="storybook">5. Children's Watercolor Storybook Illustration</option>
-          <option value="claymation">6. 3D Stop-Motion Claymation (Aardman / Laika Style)</option>
-          <option value="papercut">7. Layered 3D Paper Cutout & Diorama Art</option>
-          <option value="spiderverse">8. Stylized 3D Halftone Comic (Spider-Verse Style)</option>
-          <option value="flat_vector">9. Modern Flat Vector Motion Graphics (Kurzgesagt Style)</option>
-          <option value="vintage_cartoon">10. Classic 1930s Retro Rubber-Hose 2D Cartoon</option>
-          <option value="lowpoly">11. Stylized 3D Low-Poly Isometric Diorama</option>
-          <option value="oil_painting">12. Expressive Impasto Oil Painting Animation</option>
-        </select>
-      </div>
-
-      <textarea id="col1Output"></textarea>
-    </div>
-
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <span class="badge">Kolom 2</span>
-          <label style="margin-top:6px; margin-bottom:0;">How would you like the video to be customized?</label>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label for="ytUrl" class="block text-xs font-semibold text-slate-300 mb-1.5">Link Video YouTube Referensi</label>
+            <input type="text" id="ytUrl" autocomplete="off"
+              class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 text-sm text-slate-200 px-3.5 py-2.5 outline-none transition" />
+          </div>
+          <div>
+            <label for="seriesName" class="block text-xs font-semibold text-slate-300 mb-1.5">Nama Segmen / Playlist</label>
+            <input type="text" id="seriesName" autocomplete="off" oninput="syncThumbnailBadge()"
+              class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 text-sm text-slate-200 px-3.5 py-2.5 outline-none transition" />
+          </div>
         </div>
-        <button class="btn btn-secondary btn-sm btn-copy" onclick="copyText('col2Output', this)">Salin</button>
-      </div>
-      <textarea id="col2Output" style="min-height: 205px;"></textarea>
-    </div>
-  </div>
 
-  <!-- SARAN JUDUL VIDEO -->
-  <div class="card">
-    <div class="card-header">
-      <div>
-        <span class="badge">YouTube SEO</span>
-        <label style="margin-top:6px; margin-bottom:0;">Saran Judul Video Siap Pakai</label>
-      </div>
-    </div>
-    <ul class="title-list" id="titleList">
-      <li class="title-item" style="color: var(--muted); justify-content: center;">
-        Masukkan link YouTube di atas lalu klik Generate untuk memunculkan prompt & saran judul.
-      </li>
-    </ul>
-  </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+          <div>
+            <label for="voiceGender" class="block text-xs font-semibold text-slate-300 mb-1.5">Jenis Suara (Gender)</label>
+            <select id="voiceGender" class="w-full rounded-xl bg-studio-bg border border-studio-border text-sm text-slate-200 px-3.5 py-2.5 outline-none focus:border-indigo-500 cursor-pointer">
+              <option value="male">Laki-laki (Male)</option>
+              <option value="female">Perempuan (Female)</option>
+            </select>
+          </div>
+          <div>
+            <label for="voiceAge" class="block text-xs font-semibold text-slate-300 mb-1.5">Usia Karakter Suara</label>
+            <select id="voiceAge" class="w-full rounded-xl bg-studio-bg border border-studio-border text-sm text-slate-200 px-3.5 py-2.5 outline-none focus:border-indigo-500 cursor-pointer">
+              <option value="adult">Dewasa (Adult)</option>
+              <option value="young adult">Anak Muda / Remaja (Young Adult)</option>
+              <option value="child">Anak-anak (Child / Kid)</option>
+            </select>
+          </div>
+          <div>
+            <label for="videoDuration" class="block text-xs font-semibold text-slate-300 mb-1.5">Target Durasi Video</label>
+            <select id="videoDuration" class="w-full rounded-xl bg-studio-bg border border-studio-border text-sm text-slate-200 px-3.5 py-2.5 outline-none focus:border-indigo-500 cursor-pointer">
+              <option value="auto">Otomatis (Sesuai Materi)</option>
+              <option value="60s">± 1 Menit (YouTube Shorts)</option>
+              <option value="90s">± 1,5 Menit (Shorts Panjang)</option>
+              <option value="3m">± 3 Menit (Singkat & Padat)</option>
+              <option value="5m">± 5 Menit (Standar Menengah)</option>
+              <option value="8m">± 8 Menit (Mendalam / Mid-Roll)</option>
+              <option value="10m">± 10 Menit (Kupas Tuntas)</option>
+            </select>
+          </div>
+          <div>
+            <label for="episodeNum" class="block text-xs font-semibold text-slate-300 mb-1.5">Nomor Episode (Opsional)</label>
+            <input type="text" id="episodeNum" autocomplete="off"
+              class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 text-sm text-slate-200 px-3.5 py-2.5 outline-none transition" />
+          </div>
+        </div>
 
-  <!-- STUDIO THUMBNAIL PRO -->
-  <div class="card">
-    <div class="card-header">
-      <div>
-        <span class="badge">Thumbnail Studio Pro</span>
-        <label style="margin-top:6px; margin-bottom:0;">Generate Gambar Thumbnail Gemini AI (Sesuai Permintaan + Foto Wajah)</label>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-accent btn-sm" id="btnGenThumbAi" onclick="generateAiThumbnailBg()">
-          ✨ Generate Gambar Gemini AI
+        <div class="mb-4">
+          <label for="extraNotes" class="block text-xs font-semibold text-slate-300 mb-1.5">Topik / Poin Pembahasan Spesifik (Opsional)</label>
+          <input type="text" id="extraNotes" autocomplete="off"
+            class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 text-sm text-slate-200 px-3.5 py-2.5 outline-none transition" />
+          <div class="mt-1.5 text-xs text-slate-400" id="engineStatusHint">Status Koneksi: Siap.</div>
+        </div>
+
+        <button type="button" id="generateBtnBottom" onclick="generatePromptTab()"
+          class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-sm font-semibold transition shadow-lg shadow-indigo-600/25 cursor-pointer">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>⚡ Generate Prompt & Saran Judul</span>
         </button>
-        <button class="btn btn-success btn-sm" onclick="downloadThumbnail()">
-          ⬇ Download PNG HD
-        </button>
+
+        <div id="videoMetaBox" class="hidden mt-3 rounded-xl bg-indigo-500/10 border border-indigo-500/30 px-4 py-2.5 text-xs sm:text-sm text-indigo-200"></div>
+      </div>
+
+      <!-- Output 2 Kolom -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-studio-card border border-studio-border rounded-2xl p-5 shadow-xl">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/30">Kolom 1</span>
+              <label class="block text-sm font-semibold text-white mt-1.5">Describe a visual style</label>
+            </div>
+            <button type="button" onclick="copyText('col1Output', this)" class="px-3 py-1.5 rounded-lg bg-studio-surface hover:bg-slate-800 border border-studio-border text-xs font-semibold text-slate-200 transition cursor-pointer">Salin</button>
+          </div>
+
+          <div class="mb-3">
+            <select id="visualStyleSelect" onchange="applyVisualStyle()" class="w-full rounded-xl bg-studio-bg border border-studio-border text-xs sm:text-sm text-slate-200 px-3.5 py-2.5 outline-none focus:border-indigo-500 cursor-pointer">
+              <option value="pixar">1. 3D Disney Pixar Animation (Default)</option>
+              <option value="comic_dark">2. 2D Dark Semi-Realistic Comic / Graphic Novel</option>
+              <option value="webtoon_thriller">3. 2D Korean Webtoon / Manhwa Illustration</option>
+              <option value="ghibli">4. 2D Hand-Drawn Anime (Studio Ghibli Style)</option>
+              <option value="storybook">5. Children's Watercolor Storybook Illustration</option>
+              <option value="claymation">6. 3D Stop-Motion Claymation (Aardman / Laika Style)</option>
+              <option value="papercut">7. Layered 3D Paper Cutout & Diorama Art</option>
+              <option value="spiderverse">8. Stylized 3D Halftone Comic (Spider-Verse Style)</option>
+              <option value="flat_vector">9. Modern Flat Vector Motion Graphics (Kurzgesagt Style)</option>
+              <option value="vintage_cartoon">10. Classic 1930s Retro Rubber-Hose 2D Cartoon</option>
+              <option value="lowpoly">11. Stylized 3D Low-Poly Isometric Diorama</option>
+              <option value="oil_painting">12. Expressive Impasto Oil Painting Animation</option>
+            </select>
+          </div>
+
+          <textarea id="col1Output" rows="6" class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-indigo-500 text-xs sm:text-sm text-slate-200 p-3.5 leading-relaxed outline-none resize-y"></textarea>
+        </div>
+
+        <div class="bg-studio-card border border-studio-border rounded-2xl p-5 shadow-xl">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Kolom 2</span>
+              <label class="block text-sm font-semibold text-white mt-1.5">How would you like the video to be customized?</label>
+            </div>
+            <button type="button" onclick="copyText('col2Output', this)" class="px-3 py-1.5 rounded-lg bg-studio-surface hover:bg-slate-800 border border-studio-border text-xs font-semibold text-slate-200 transition cursor-pointer">Salin</button>
+          </div>
+          <textarea id="col2Output" rows="8" class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-indigo-500 text-xs sm:text-sm text-slate-200 p-3.5 leading-relaxed outline-none resize-y"></textarea>
+        </div>
+      </div>
+
+      <!-- Saran Judul Video -->
+      <div class="bg-studio-card border border-studio-border rounded-2xl p-5 shadow-xl">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">YouTube SEO</span>
+            <h3 class="text-sm sm:text-base font-bold text-white mt-1">Saran Judul Video Siap Pakai</h3>
+          </div>
+        </div>
+        <ul id="titleList" class="space-y-2.5">
+          <li class="rounded-xl bg-studio-bg border border-studio-border px-4 py-3 text-xs sm:text-sm text-slate-400 text-center">
+            Masukkan link YouTube atau topik di atas lalu klik Generate untuk memunculkan prompt & saran judul.
+          </li>
+        </ul>
       </div>
     </div>
 
-    <div class="thumb-layout">
-      <div class="canvas-wrapper">
-        <canvas id="thumbCanvas" width="1280" height="720"></canvas>
-        <div class="thumb-status" id="thumbStatus">Tulis deskripsi gambar yang diinginkan di bawah lalu klik "Generate Gambar Gemini AI".</div>
+    <!-- ===================================================================== -->
+    <!-- TAB 2: SHORT VIDEO HOOK GENERATOR (SCRIPT DARI USER)                  -->
+    <!-- ===================================================================== -->
+    <div id="tab-panel-hook" class="hidden space-y-6">
+      <div class="bg-studio-card border border-studio-border rounded-2xl p-4 sm:p-5 shadow-xl flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Tab 2 • Short-Form Retention</span>
+          <h2 class="text-base sm:text-lg font-bold text-white mt-1">Short Video Hook & AI Prompt Generator</h2>
+          <p class="text-xs text-slate-400">Buat hook 3–5 detik pertama & prompt penyempurnaan catatan AI secara instan</p>
+        </div>
+        <button type="button" onclick="generateHooksAll(true)"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold transition shadow-md shadow-indigo-600/25 cursor-pointer">
+          <i data-lucide="wand-2" class="w-4 h-4"></i>
+          <span>🪄 Generate Hook & Prompt</span>
+        </button>
       </div>
 
-      <div>
-        <div class="sub-panel">
-          <div class="sub-panel-title">1. Permintaan Gambar ke Gemini AI (Prompt Visual Thumbnail)</div>
-          <div class="form-group" style="margin-bottom: 8px;">
-            <label for="aiImagePrompt">Deskripsikan Gambar Thumbnail yang Diinginkan</label>
-            <textarea id="aiImagePrompt" style="min-height: 82px;" autocomplete="off"></textarea>
-          </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- LEFT COLUMN: Input Outline & Style Configuration (5 cols on lg) -->
+        <section class="lg:col-span-5 flex flex-col gap-6">
+          <!-- Card 1: Panel Input Ringkasan Video -->
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-5 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center text-xs font-bold">1</span>
+                <h3 class="text-sm font-semibold text-white">Ringkasan / Outline Materi</h3>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="pasteFromClipboard()" title="Tempel dari clipboard" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-studio-surface hover:bg-slate-800 border border-studio-border text-xs text-slate-200 transition cursor-pointer">
+                  <i data-lucide="clipboard-paste" class="w-3.5 h-3.5 text-indigo-400"></i>
+                  <span>Tempel / Paste</span>
+                </button>
+                <button type="button" onclick="clearOutline()" title="Kosongkan teks" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-studio-surface hover:bg-red-950/40 border border-studio-border hover:border-red-500/30 text-xs text-slate-300 hover:text-red-300 transition cursor-pointer">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  <span>Bersihkan</span>
+                </button>
+              </div>
+            </div>
 
-          <div class="row-2">
-            <div>
-              <label for="aiGenMode">Mode Hasil Gemini AI</label>
-              <select id="aiGenMode">
-                <option value="full_thumbnail">Gambar Utuh (Gabung Wajah + Latar + Teks)</option>
-                <option value="bg_only">Hanya Latar Belakang (Teks & Wajah dari Studio)</option>
-              </select>
-            </div>
-            <div>
-              <label for="thumbAspect">Rasio Gambar</label>
-              <select id="thumbAspect" onchange="changeCanvasAspect()">
-                <option value="16:9">16:9 (1280×720 HD)</option>
-                <option value="9:16">9:16 (1080×1920 Shorts)</option>
-              </select>
-            </div>
-          </div>
-        </div>
+            <p class="text-xs text-slate-400 mb-3 leading-relaxed">
+              Tempel poin-poin ringkasan video atau catatan podcast Anda di bawah ini. Sistem otomatis mendeteksi setiap poin untuk meracik <em>hook</em> dan <em>prompt</em>.
+            </p>
 
-        <div class="sub-panel">
-          <div class="sub-panel-title">2. Foto Referensi Wajah / Host</div>
-          <div class="row-2" style="margin-bottom: 8px;">
-            <div>
-              <label for="thumbCharUpload">Upload Foto Anda</label>
-              <input type="file" id="thumbCharUpload" accept="image/*" onchange="handleCharacterUpload(event)">
-            </div>
-            <div>
-              <label for="cutoutMode">Mode Foto di Canvas</label>
-              <select id="cutoutMode" onchange="reprocessCharacterMode()">
-                <option value="raw">Foto Asli / PNG Transparan</option>
-                <option value="ai_person">Hapus Latar Otomatis (MediaPipe)</option>
-              </select>
-            </div>
-          </div>
-          <div class="hint" id="bgRemoveHint" style="margin-bottom:8px;">Foto ini otomatis dikirim sebagai referensi wajah ke Gemini AI saat mode "Gambar Utuh" dipilih.</div>
-
-          <div class="row-2" style="margin-bottom: 8px;">
-            <div>
-              <label for="rimLightColor">Warna Cahaya Tepi (Glow)</label>
-              <input type="color" id="rimLightColor" value="#38bdf8" oninput="renderThumbnail()">
-            </div>
-            <div>
-              <label for="rimLightSize">Ketebalan Cahaya Tepi</label>
-              <div class="range-row" style="height: 38px;">
-                <input type="range" id="rimLightSize" min="0" max="45" value="18" oninput="renderThumbnail()">
+            <div class="relative">
+              <textarea
+                id="outline-input"
+                rows="10"
+                oninput="handleOutlineChange()"
+                placeholder="Tempel poin-poin ringkasan video Anda di sini...&#10;&#10;Contoh format:&#10;1. Pertanyaan Awal: Ajukan pertanyaan mendasar mengenai topik video...&#10;2. Konteks Modern: Jelaskan kesalahpahaman yang sering terjadi...&#10;3. Fakta Utama: Ungkap data atau bukti penting..."
+                class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 text-sm text-slate-200 placeholder-slate-500 p-3.5 leading-relaxed outline-none transition resize-y"
+              ></textarea>
+              <div class="mt-2 flex items-center justify-between text-[11px] text-slate-400">
+                <span id="point-counter" class="inline-flex items-center gap-1.5">
+                  <i data-lucide="list-ordered" class="w-3.5 h-3.5 text-indigo-400"></i>
+                  <span>0 poin terdeteksi</span>
+                </span>
+                <span id="char-counter">0 karakter</span>
               </div>
             </div>
           </div>
 
-          <div class="row-3">
-            <div class="range-row">
-              <span style="font-size:0.75rem; color:var(--muted);">Skala</span>
-              <input type="range" id="charScale" min="45" max="135" value="92" oninput="renderThumbnail()">
+          <!-- Card 2: Pemilih Gaya Hook & CTA -->
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-5 shadow-xl">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="w-6 h-6 rounded-lg bg-purple-500/15 text-purple-400 flex items-center justify-center text-xs font-bold">2</span>
+              <h3 class="text-sm font-semibold text-white">Gaya Hook & Sudut Pandang</h3>
             </div>
-            <div class="range-row">
-              <span style="font-size:0.75rem; color:var(--muted);">Geser X</span>
-              <input type="range" id="charOffsetX" min="-450" max="450" value="-340" oninput="renderThumbnail()">
-            </div>
-            <div class="range-row">
-              <span style="font-size:0.75rem; color:var(--muted);">Geser Y</span>
-              <input type="range" id="charOffsetY" min="-150" max="200" value="15" oninput="renderThumbnail()">
-            </div>
-          </div>
-        </div>
+            <p class="text-xs text-slate-400 mb-4">
+              Pilih sudut pandang psikologis untuk 3–5 detik pertama agar penonton berhenti melakukan <em>scroll</em>.
+            </p>
 
-        <label>Preset Tata Letak Canvas (Untuk Mode Latar + Teks)</label>
-        <div class="preset-grid">
-          <button type="button" class="preset-btn active" id="preset_tutorial" onclick="applyThumbPreset('tutorial')">1. Kiri Host + Bawah Teks</button>
-          <button type="button" class="preset-btn" id="preset_bold" onclick="applyThumbPreset('bold')">2. Kanan Host + Stabilo</button>
-          <button type="button" class="preset-btn" id="preset_mystery" onclick="applyThumbPreset('mystery')">3. Tengah Host + Misteri</button>
-        </div>
+            <div id="style-selector" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5"></div>
 
-        <div class="sub-panel" style="margin-bottom:0;">
-          <div class="sub-panel-title">3. Teks & Overlay Tambahan</div>
-          <div class="row-2">
-            <div class="form-group">
-              <label for="thumbTopTag">Label Kecil Atas</label>
-              <input type="text" id="thumbTopTag" autocomplete="off" oninput="renderThumbnail()">
-            </div>
-            <div class="form-group">
-              <label for="thumbHeaderSub">Sub-Judul Atas</label>
-              <input type="text" id="thumbHeaderSub" autocomplete="off" oninput="renderThumbnail()">
-            </div>
-          </div>
-
-          <div class="row-2">
-            <div class="form-group">
-              <label for="thumbLine1">Teks Utama Baris 1</label>
-              <input type="text" id="thumbLine1" autocomplete="off" oninput="renderThumbnail()">
-            </div>
-            <div class="form-group">
-              <label for="thumbLine2">Teks Utama Baris 2</label>
-              <input type="text" id="thumbLine2" autocomplete="off" oninput="renderThumbnail()">
-            </div>
-          </div>
-
-          <div class="row-3">
-            <div>
-              <label for="thumbColor1">Warna Baris 1</label>
-              <input type="color" id="thumbColor1" value="#facc15" oninput="renderThumbnail()">
-            </div>
-            <div>
-              <label for="thumbColor2">Warna Baris 2</label>
-              <input type="color" id="thumbColor2" value="#ffffff" oninput="renderThumbnail()">
-            </div>
-            <div>
-              <label for="thumbBgTheme">Tema Warna Dasar</label>
-              <select id="thumbBgTheme" onchange="renderThumbnail()">
-                <option value="blue_tech">Biru Elektrik</option>
-                <option value="dark_mystery">Gelap Misteri</option>
-                <option value="teal_studio">Teal Sinematik</option>
-                <option value="red_dramatic">Merah Dramatis</option>
+            <div class="mt-4 pt-4 border-t border-studio-border">
+              <label for="cta-style" class="block text-xs font-medium text-slate-300 mb-2">Penutup / Call-to-Action (CTA)</label>
+              <select id="cta-style" onchange="generateHooksAll(false)" class="w-full rounded-xl bg-studio-bg border border-studio-border text-xs sm:text-sm text-slate-200 px-3.5 py-2.5 outline-none focus:border-indigo-500 cursor-pointer">
+                <option value="comment" selected>Pancing Diskusi Komentar</option>
+                <option value="subscribe">Ajakan Follow / Subscribe</option>
+                <option value="reflective">Pertanyaan Reflektif</option>
+                <option value="none">Tanpa CTA (Langsung Kesimpulan)</option>
               </select>
             </div>
           </div>
-        </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Hook Variations & Refine AI Prompt (7 cols on lg) -->
+        <section class="lg:col-span-7 flex flex-col gap-6">
+          <!-- Step 3: Pilihan Hook 3-5 Detik Pertama -->
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-5 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center text-xs font-bold">3</span>
+                <h3 class="text-sm font-semibold text-white">Pilihan Hook 3–5 Detik Pertama</h3>
+              </div>
+              <span class="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 rounded-full font-medium">
+                Klik kartu untuk memilih hook
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mb-4">
+              3 variasi <em>hook</em> berdaya klik tinggi yang diracik otomatis dari ringkasan materi dan sudut pandang pilihan Anda.
+            </p>
+
+            <div id="hooks-container" class="flex flex-col gap-3"></div>
+          </div>
+
+          <!-- Step 4: Prompt Penyempurnaan Catatan AI -->
+          <div class="bg-studio-card border border-emerald-500/30 rounded-2xl p-5 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xs font-bold">4</span>
+                <div>
+                  <h3 class="text-base font-bold text-white">Prompt Penyempurnaan Catatan AI</h3>
+                  <p class="text-xs text-slate-400">Salin & tempel ke kotak <em class="text-slate-300">"Tambahkan masukan untuk menyempurnakan catatan"</em></p>
+                </div>
+              </div>
+              <button type="button" onclick="copyRefinePrompt()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold transition shadow-lg shadow-emerald-600/25 cursor-pointer">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+                <span>Salin Prompt</span>
+              </button>
+            </div>
+
+            <div class="relative rounded-xl bg-studio-bg border border-studio-border focus-within:border-emerald-500/60 p-4 transition">
+              <textarea
+                id="refine-prompt-output"
+                rows="7"
+                class="w-full bg-transparent text-xs sm:text-sm font-mono text-emerald-300 leading-relaxed outline-none resize-y"
+              ></textarea>
+            </div>
+
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+              <span class="inline-flex items-center gap-1.5">
+                <i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>Ritme & durasi video pendek (Shorts/Reels/TikTok) dioptimalkan secara otomatis</span>
+              </span>
+              <span id="prompt-status-badge" class="text-slate-400">Siap digunakan</span>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
-  </div>
-</div>
 
-<!-- POP-UP MODAL PENGATURAN MULTI-API KEY GEMINI -->
-<div class="modal-overlay" id="apiModalOverlay" onclick="handleModalBackdropClick(event)">
-  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
-    <div class="modal-header">
-      <div>
-        <span class="badge">Penyimpanan Lokal Browser</span>
-        <div class="modal-title" id="apiModalTitle" style="margin-top:4px;">Pengaturan & Cek Koneksi Multi-API Key Gemini</div>
-      </div>
-      <div style="display:flex; gap:8px; align-items:center;">
-        <button type="button" class="btn btn-warning btn-sm" id="btnTestAllApis" onclick="testAllApiKeys()">
-          🩺 Cek Semua API
-        </button>
-        <button type="button" class="modal-close-btn" onclick="closeApiModal()" title="Tutup">✕</button>
-      </div>
-    </div>
-
-    <div class="modal-body">
-      <div class="row-2" style="align-items: end;">
-        <div class="form-group" style="margin-bottom:0;">
-          <label for="newApiKeyInput">Input Gemini API Key (Bisa tempel 1 atau banyak baris sekaligus)</label>
-          <textarea id="newApiKeyInput" style="min-height: 74px;" autocomplete="off"></textarea>
-        </div>
-        <div class="form-group" style="margin-bottom:0;">
-          <label for="newApiLabelInput">Label / Nama Akun API (Opsional)</label>
-          <input type="text" id="newApiLabelInput" autocomplete="off" style="margin-bottom: 8px;">
-          <div style="display:flex; gap:8px;">
-            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="addApiKeys()">
-              ➕ Simpan & Cek API
+    <!-- ===================================================================== -->
+    <!-- TAB 3: THUMBNAIL GENERATOR                                            -->
+    <!-- ===================================================================== -->
+    <div id="tab-panel-thumbnail" class="hidden space-y-6">
+      <div class="bg-studio-card border border-studio-border rounded-2xl p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-studio-border">
+          <div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/30">Tab 3 • Gemini Image AI + Studio</span>
+            <h2 class="text-base sm:text-lg font-bold text-white mt-1">Pembuat Thumbnail YouTube HD (Sesuai Permintaan + Foto Wajah)</h2>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" id="btnGenThumbAi" onclick="generateAiThumbnailBg()"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold transition shadow-lg shadow-purple-600/25 cursor-pointer">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>✨ Generate Gambar Gemini AI</span>
             </button>
-            <button type="button" class="btn btn-danger btn-sm" onclick="clearAllApiKeys()">
-              Hapus Semua
+            <button type="button" onclick="downloadThumbnail()"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold transition shadow-lg shadow-emerald-600/25 cursor-pointer">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>⬇ Download PNG HD</span>
             </button>
           </div>
         </div>
-      </div>
-      <div class="hint">Semua API Key tersimpan otomatis di browser Anda (<code>localStorage</code>). Saat melakukan generate, aplikasi memakai key aktif dan berpindah ke key berikutnya jika terkena limit kuota.</div>
 
-      <ul class="api-list" id="apiKeyList"></ul>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Preview Canvas (7 cols) -->
+          <div class="lg:col-span-7 bg-studio-bg border border-studio-border rounded-2xl p-4 flex flex-col items-center lg:sticky lg:top-28">
+            <canvas id="thumbCanvas" width="1280" height="720"></canvas>
+            <div id="thumbStatus" class="mt-3 text-xs sm:text-sm text-indigo-300 text-center">
+              Tulis deskripsi gambar yang diinginkan di sebelah kanan lalu klik "✨ Generate Gambar Gemini AI".
+            </div>
+          </div>
+
+          <!-- Controls (5 cols) -->
+          <div class="lg:col-span-5 space-y-4">
+            <!-- Panel 1: Prompt Visual Gemini -->
+            <div class="bg-studio-bg border border-studio-border rounded-xl p-4 space-y-3">
+              <div class="text-xs font-bold text-indigo-300 uppercase tracking-wider">1. Permintaan Gambar ke Gemini AI</div>
+              <div>
+                <label for="aiImagePrompt" class="block text-xs font-semibold text-slate-300 mb-1.5">Deskripsikan Gambar Thumbnail yang Diinginkan</label>
+                <textarea id="aiImagePrompt" rows="3" autocomplete="off"
+                  class="w-full rounded-xl bg-studio-card border border-studio-border focus:border-indigo-500 text-xs sm:text-sm text-slate-200 p-3 leading-relaxed outline-none resize-y"></textarea>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="aiGenMode" class="block text-xs font-semibold text-slate-300 mb-1.5">Mode Hasil Gemini AI</label>
+                  <select id="aiGenMode" class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-200 px-3 py-2 outline-none focus:border-indigo-500 cursor-pointer">
+                    <option value="full_thumbnail">Gambar Utuh (Wajah + Latar + Teks)</option>
+                    <option value="bg_only">Hanya Latar Belakang (Canvas Teks)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="thumbAspect" class="block text-xs font-semibold text-slate-300 mb-1.5">Rasio Gambar</label>
+                  <select id="thumbAspect" onchange="changeCanvasAspect()" class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-200 px-3 py-2 outline-none focus:border-indigo-500 cursor-pointer">
+                    <option value="16:9">16:9 (1280×720 HD)</option>
+                    <option value="9:16">9:16 (1080×1920 Shorts)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 2: Foto Referensi Wajah -->
+            <div class="bg-studio-bg border border-studio-border rounded-xl p-4 space-y-3">
+              <div class="text-xs font-bold text-indigo-300 uppercase tracking-wider">2. Foto Referensi Wajah / Host</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="thumbCharUpload" class="block text-xs font-semibold text-slate-300 mb-1.5">Upload Foto Anda</label>
+                  <input type="file" id="thumbCharUpload" accept="image/*" onchange="handleCharacterUpload(event)"
+                    class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-300 p-1.5" />
+                </div>
+                <div>
+                  <label for="cutoutMode" class="block text-xs font-semibold text-slate-300 mb-1.5">Mode Foto di Canvas</label>
+                  <select id="cutoutMode" onchange="reprocessCharacterMode()" class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-200 px-3 py-2 outline-none focus:border-indigo-500 cursor-pointer">
+                    <option value="raw">Foto Asli / PNG Transparan</option>
+                    <option value="ai_person">Hapus Latar Otomatis (MediaPipe)</option>
+                  </select>
+                </div>
+              </div>
+              <div id="bgRemoveHint" class="text-[11px] text-slate-400">Foto ini otomatis dikirim sebagai referensi wajah ke Gemini AI saat mode "Gambar Utuh" dipilih.</div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="rimLightColor" class="block text-xs font-semibold text-slate-300 mb-1">Warna Cahaya Tepi</label>
+                  <input type="color" id="rimLightColor" value="#38bdf8" oninput="renderThumbnail()" />
+                </div>
+                <div>
+                  <label for="rimLightSize" class="block text-xs font-semibold text-slate-300 mb-1">Ketebalan Glow</label>
+                  <input type="range" id="rimLightSize" min="0" max="45" value="18" oninput="renderThumbnail()" class="w-full mt-2" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <span class="block text-[11px] text-slate-400">Skala</span>
+                  <input type="range" id="charScale" min="45" max="135" value="92" oninput="renderThumbnail()" class="w-full" />
+                </div>
+                <div>
+                  <span class="block text-[11px] text-slate-400">Geser X</span>
+                  <input type="range" id="charOffsetX" min="-450" max="450" value="-340" oninput="renderThumbnail()" class="w-full" />
+                </div>
+                <div>
+                  <span class="block text-[11px] text-slate-400">Geser Y</span>
+                  <input type="range" id="charOffsetY" min="-150" max="200" value="15" oninput="renderThumbnail()" class="w-full" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 3: Tata Letak & Teks Overlay -->
+            <div class="bg-studio-bg border border-studio-border rounded-xl p-4 space-y-3">
+              <div class="text-xs font-bold text-indigo-300 uppercase tracking-wider">3. Preset Tata Letak & Teks Judul</div>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" id="preset_tutorial" onclick="applyThumbPreset('tutorial')" class="preset-btn px-2 py-2 rounded-lg border border-indigo-500 bg-indigo-500/20 text-[11px] font-semibold text-white cursor-pointer">1. Kiri Host</button>
+                <button type="button" id="preset_bold" onclick="applyThumbPreset('bold')" class="preset-btn px-2 py-2 rounded-lg border border-studio-border bg-studio-card text-[11px] font-semibold text-slate-300 cursor-pointer">2. Kanan Stabilo</button>
+                <button type="button" id="preset_mystery" onclick="applyThumbPreset('mystery')" class="preset-btn px-2 py-2 rounded-lg border border-studio-border bg-studio-card text-[11px] font-semibold text-slate-300 cursor-pointer">3. Tengah Misteri</button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="thumbTopTag" class="block text-xs font-semibold text-slate-300 mb-1">Label Kecil Atas</label>
+                  <input type="text" id="thumbTopTag" autocomplete="off" oninput="renderThumbnail()"
+                    class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-200 px-3 py-2 outline-none focus:border-indigo-500" />
+                </div>
+                <div>
+                  <label for="thumbHeaderSub" class="block text-xs font-semibold text-slate-300 mb-1">Sub-Judul Atas</label>
+                  <input type="text" id="thumbHeaderSub" autocomplete="off" oninput="renderThumbnail()"
+                    class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-200 px-3 py-2 outline-none focus:border-indigo-500" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="thumbLine1" class="block text-xs font-semibold text-slate-300 mb-1">Teks Utama Baris 1</label>
+                  <input type="text" id="thumbLine1" autocomplete="off" oninput="renderThumbnail()"
+                    class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-200 px-3 py-2 outline-none focus:border-indigo-500" />
+                </div>
+                <div>
+                  <label for="thumbLine2" class="block text-xs font-semibold text-slate-300 mb-1">Teks Utama Baris 2</label>
+                  <input type="text" id="thumbLine2" autocomplete="off" oninput="renderThumbnail()"
+                    class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-200 px-3 py-2 outline-none focus:border-indigo-500" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-3">
+                <div>
+                  <label for="thumbColor1" class="block text-xs font-semibold text-slate-300 mb-1">Warna Baris 1</label>
+                  <input type="color" id="thumbColor1" value="#facc15" oninput="renderThumbnail()" />
+                </div>
+                <div>
+                  <label for="thumbColor2" class="block text-xs font-semibold text-slate-300 mb-1">Warna Baris 2</label>
+                  <input type="color" id="thumbColor2" value="#ffffff" oninput="renderThumbnail()" />
+                </div>
+                <div>
+                  <label for="thumbBgTheme" class="block text-xs font-semibold text-slate-300 mb-1">Tema Latar</label>
+                  <select id="thumbBgTheme" onchange="renderThumbnail()" class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-200 px-2.5 py-2 outline-none focus:border-indigo-500 cursor-pointer">
+                    <option value="blue_tech">Biru Elektrik</option>
+                    <option value="dark_mystery">Gelap Misteri</option>
+                    <option value="teal_studio">Teal Sinematik</option>
+                    <option value="red_dramatic">Merah Dramatis</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div class="modal-footer">
-      <span class="hint" style="margin:0;">Tips: Tekan <strong>Cek Koneksi</strong> untuk memastikan key mendukung teks & generate gambar.</span>
-      <button type="button" class="btn btn-secondary btn-sm" onclick="closeApiModal()">Selesai & Tutup</button>
+  </main>
+
+  <!-- POP-UP MODAL PENGATURAN MULTI-API KEY GEMINI -->
+  <div id="apiModalOverlay" onclick="handleModalBackdropClick(event)" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="apiModalTitle" class="bg-studio-card border border-studio-border rounded-2xl w-full max-w-3xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-studio-border bg-studio-surface">
+        <div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Penyimpanan Lokal Browser</span>
+          <h2 id="apiModalTitle" class="text-base font-bold text-white mt-1">Pengaturan & Cek Koneksi Multi-API Key Gemini</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnTestAllApis" onclick="testAllApiKeys()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition cursor-pointer">
+            🩺 Cek Semua API
+          </button>
+          <button type="button" onclick="closeApiModal()" title="Tutup" class="w-8 h-8 rounded-xl bg-studio-bg hover:bg-slate-800 border border-studio-border text-slate-200 font-bold cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex-1 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+          <div>
+            <label for="newApiKeyInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Input Gemini API Key (Bisa tempel 1 atau banyak baris sekaligus)</label>
+            <textarea id="newApiKeyInput" rows="3" autocomplete="off"
+              class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-indigo-500 text-xs font-mono text-slate-200 p-3 outline-none resize-y"></textarea>
+          </div>
+          <div>
+            <label for="newApiLabelInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Label / Nama Akun API (Opsional)</label>
+            <input type="text" id="newApiLabelInput" autocomplete="off"
+              class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-indigo-500 text-xs text-slate-200 px-3.5 py-2.5 outline-none mb-2" />
+            <div class="flex gap-2">
+              <button type="button" onclick="addApiKeys()" class="flex-1 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition cursor-pointer">
+                ➕ Simpan & Cek API
+              </button>
+              <button type="button" onclick="clearAllApiKeys()" class="px-3 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-300 text-xs font-semibold transition cursor-pointer">
+                Hapus Semua
+              </button>
+            </div>
+          </div>
+        </div>
+        <p class="text-xs text-slate-400">Semua API Key tersimpan otomatis di browser Anda (<code>localStorage</code>). Saat melakukan generate, aplikasi memakai key aktif dan berpindah ke key berikutnya jika terkena limit kuota.</p>
+
+        <ul id="apiKeyList" class="space-y-2.5"></ul>
+      </div>
+
+      <div class="px-5 py-3 border-t border-studio-border bg-studio-surface flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs text-slate-400">Tips: Tekan <strong>Cek Koneksi</strong> untuk memastikan key mendukung teks & generate gambar.</span>
+        <button type="button" onclick="closeApiModal()" class="px-4 py-2 rounded-xl bg-studio-bg hover:bg-slate-800 border border-studio-border text-xs font-semibold text-slate-200 transition cursor-pointer">Selesai & Tutup</button>
+      </div>
     </div>
   </div>
-</div>
 
-<script>
-  const GOOGLE_CLIENT_ID = "423132568683-j5nhd11sh0ldodt9c3h1u25nu60t4uu6.apps.googleusercontent.com";
-  const GEMINI_OAUTH_SCOPE = "https://www.googleapis.com/auth/generative-language.retriever https://www.googleapis.com/auth/userinfo.email";
-  const STORAGE_KEYS_LIST = "bm_gemini_multi_api_keys_v1";
+  <!-- Footer -->
+  <footer class="border-t border-studio-border mt-10 py-5 text-center text-xs text-slate-500">
+    <p>Video Content Studio • Prompt Generator • Short Video Hook Generator • Thumbnail Generator — By Buana Media</p>
+  </footer>
 
-  let tokenClient = null;
-  let googleAccessToken = null;
-  let googleTokenExpiry = 0;
+  <script>
+    // =========================================================================
+    // GLOBAL CONFIG & STORAGE
+    // =========================================================================
+    const GOOGLE_CLIENT_ID = "423132568683-j5nhd11sh0ldodt9c3h1u25nu60t4uu6.apps.googleusercontent.com";
+    const GEMINI_OAUTH_SCOPE = "https://www.googleapis.com/auth/generative-language.retriever https://www.googleapis.com/auth/userinfo.email";
+    const STORAGE_KEYS_LIST = "bm_gemini_multi_api_keys_v1";
 
-  let apiKeysStore = [];
+    let tokenClient = null;
+    let googleAccessToken = null;
+    let googleTokenExpiry = 0;
+    let apiKeysStore = [];
 
-  const VISUAL_STYLES = {
-    pixar: "3D animated film style inspired by Disney and Pixar, featuring expressive stylized characters with large emotive eyes, soft cinematic lighting, warm vibrant colors, rich textures, and smooth depth of field. Strictly non-photorealistic.",
-    comic_dark: "2D dark semi-realistic comic book and graphic novel illustration style, dramatic ink linework, moody chiaroscuro shadows, rich atmospheric shading, expressive non-photorealistic character art.",
-    webtoon_thriller: "2D Korean webtoon and manhwa digital illustration style, crisp cel-shaded line art, dramatic lighting, expressive stylized faces, atmospheric background painting, non-realistic 2D art.",
-    ghibli: "2D hand-drawn Japanese anime style inspired by Studio Ghibli, lush painted watercolor backgrounds, soft nostalgic lighting, charming stylized animated characters, completely non-photorealistic.",
-    storybook: "Whimsical children's storybook illustration style, soft watercolor and gouache brush textures, warm pastel palette, gentle hand-drawn ink outlines, charming non-realistic characters.",
-    claymation: "3D stop-motion claymation animation style, handcrafted sculpted clay textures with subtle fingerprint details, miniature diorama sets, warm studio lighting, stylized non-realistic figures.",
-    papercut: "Layered 3D paper cutout and shadow-box diorama illustration style, textured cardstock layers, soft drop shadows creating depth, warm ambient glow, stylized paper-craft characters.",
-    spiderverse: "Stylized 3D comic animation inspired by Into the Spider-Verse, visible halftone dot patterns, vibrant neon color accents, expressive hand-drawn ink lines over 3D geometry, non-photorealistic.",
-    flat_vector: "Modern flat vector 2D motion graphics style inspired by Kurzgesagt, clean geometric shapes, vibrant contrasting colors, smooth gradients, minimalist stylized icons and characters.",
-    vintage_cartoon: "Classic 1930s retro rubber-hose 2D cartoon animation style, vintage ink-and-paint aesthetic, warm sepia and muted Technicolor tones, bouncy expressive non-realistic characters.",
-    lowpoly: "Stylized 3D low-poly isometric diorama animation style, clean faceted geometric surfaces, soft ambient occlusion lighting, vibrant color palette, charming toy-like non-realistic figures.",
-    oil_painting: "Expressive animated impasto oil painting style, visible textured brushstrokes, rich museum-grade color harmony, painterly light and shadow, strictly artistic non-photorealistic look."
-  };
+    // =========================================================================
+    // 3 TABS NAVIGATION
+    // =========================================================================
+    function switchMainTab(tabName) {
+      const tabs = ['prompt', 'hook', 'thumbnail'];
+      tabs.forEach(t => {
+        const panel = document.getElementById(`tab-panel-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const isActive = (t === tabName);
 
-  let bgImageObj = null;
-  let fullGeneratedThumbObj = null;
-  let rawCharImageObj = null;
-  let rawCharBase64 = null;
-  let rawCharMime = 'image/jpeg';
-  let charImageObj = null;
-  let activeThumbPreset = 'tutorial';
-  let currentTopicEnglish = "ancient history and mysterious questions";
+        if (isActive) {
+          panel.classList.remove('hidden');
+          btn.setAttribute('aria-selected', 'true');
+          btn.className = 'flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-indigo-600 text-white shadow-lg shadow-indigo-600/25';
+        } else {
+          panel.classList.add('hidden');
+          btn.setAttribute('aria-selected', 'false');
+          btn.className = 'flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-300 hover:text-white hover:bg-studio-surface';
+        }
+      });
 
-  window.addEventListener('DOMContentLoaded', () => {
-    loadApiKeysFromLocal();
-    applyVisualStyle();
-    renderThumbnail();
-    initGoogleOAuth();
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeApiModal();
-  });
-
-  // ==========================================
-  // MODAL POP-UP CONTROLS
-  // ==========================================
-  function openApiModal() {
-    document.getElementById('apiModalOverlay').classList.add('open');
-  }
-
-  function closeApiModal() {
-    document.getElementById('apiModalOverlay').classList.remove('open');
-  }
-
-  function handleModalBackdropClick(event) {
-    if (event.target.id === 'apiModalOverlay') {
-      closeApiModal();
+      if (tabName === 'thumbnail') {
+        renderThumbnail();
+      }
+      lucide.createIcons();
     }
-  }
 
-  // ==========================================
-  // MULTI-API KEY MANAGER & CONNECTION TESTER
-  // ==========================================
-  function loadApiKeysFromLocal() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEYS_LIST);
-      if (raw) {
-        apiKeysStore = JSON.parse(raw);
-      } else {
-        const legacyKey = localStorage.getItem('bm_gemini_api_key');
-        if (legacyKey) {
-          apiKeysStore = [{
-            id: 'key_' + Date.now(),
-            key: legacyKey,
-            label: 'API Key Utama',
+    // =========================================================================
+    // TOAST NOTIFICATION SYSTEM
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const isSuccess = type === 'success';
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${
+        isSuccess
+          ? 'bg-slate-900/95 border-emerald-500/40 text-emerald-300'
+          : 'bg-slate-900/95 border-indigo-500/40 text-indigo-300'
+      }`;
+
+      toast.innerHTML = `
+        <i data-lucide="${isSuccess ? 'check-circle-2' : 'info'}" class="w-4 h-4 shrink-0 ${isSuccess ? 'text-emerald-400' : 'text-indigo-400'}"></i>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    // =========================================================================
+    // MODAL POP-UP MULTI-API KEY CONTROLS
+    // =========================================================================
+    function openApiModal() {
+      const overlay = document.getElementById('apiModalOverlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function closeApiModal() {
+      const overlay = document.getElementById('apiModalOverlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function handleModalBackdropClick(event) {
+      if (event.target.id === 'apiModalOverlay') {
+        closeApiModal();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeApiModal();
+    });
+
+    function loadApiKeysFromLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS_LIST);
+        if (raw) {
+          apiKeysStore = JSON.parse(raw);
+        } else {
+          const legacyKey = localStorage.getItem('bm_gemini_api_key');
+          if (legacyKey) {
+            apiKeysStore = [{
+              id: 'key_' + Date.now(),
+              key: legacyKey,
+              label: 'API Key Utama',
+              status: 'untested',
+              statusText: 'Belum dicek',
+              imageCapable: null,
+              revealed: false
+            }];
+            saveApiKeysToLocal();
+          }
+        }
+      } catch (e) {
+        apiKeysStore = [];
+      }
+      renderApiKeyList();
+      updateEngineStatusHint();
+    }
+
+    function saveApiKeysToLocal() {
+      const cleanData = apiKeysStore.map(item => ({ ...item, revealed: false }));
+      localStorage.setItem(STORAGE_KEYS_LIST, JSON.stringify(cleanData));
+      document.getElementById('apiKeyCountBadge').textContent = apiKeysStore.length;
+      updateEngineStatusHint();
+    }
+
+    function addApiKeys() {
+      const rawInput = document.getElementById('newApiKeyInput').value.trim();
+      const customLabel = document.getElementById('newApiLabelInput').value.trim();
+      if (!rawInput) {
+        showToast('Masukkan minimal satu Gemini API Key terlebih dahulu.', 'info');
+        return;
+      }
+
+      const parsedKeys = rawInput
+        .split(/[\n,\s]+/)
+        .map(k => k.trim())
+        .filter(k => k.length > 15);
+
+      if (parsedKeys.length === 0) {
+        showToast('Format API Key tidak valid.', 'info');
+        return;
+      }
+
+      let addedCount = 0;
+      parsedKeys.forEach((keyStr, idx) => {
+        const exists = apiKeysStore.some(item => item.key === keyStr);
+        if (!exists) {
+          const autoNum = apiKeysStore.length + 1;
+          const label = customLabel
+            ? (parsedKeys.length > 1 ? `${customLabel} #${idx + 1}` : customLabel)
+            : `API Key #${autoNum}`;
+
+          apiKeysStore.push({
+            id: 'key_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            key: keyStr,
+            label,
             status: 'untested',
             statusText: 'Belum dicek',
             imageCapable: null,
             revealed: false
-          }];
-          saveApiKeysToLocal();
+          });
+          addedCount++;
         }
+      });
+
+      document.getElementById('newApiKeyInput').value = '';
+      document.getElementById('newApiLabelInput').value = '';
+      saveApiKeysToLocal();
+      renderApiKeyList();
+
+      if (addedCount > 0) {
+        showToast(`${addedCount} API Key disimpan & sedang dicek...`, 'success');
+        const newlyAdded = apiKeysStore.slice(-addedCount);
+        newlyAdded.forEach(item => testSingleApiKey(item.id));
       }
-    } catch (e) {
-      apiKeysStore = [];
-    }
-    renderApiKeyList();
-    updateEngineStatusHint();
-  }
-
-  function saveApiKeysToLocal() {
-    const cleanData = apiKeysStore.map(item => ({ ...item, revealed: false }));
-    localStorage.setItem(STORAGE_KEYS_LIST, JSON.stringify(cleanData));
-    document.getElementById('apiKeyCountBadge').textContent = apiKeysStore.length;
-    updateEngineStatusHint();
-  }
-
-  function addApiKeys() {
-    const rawInput = document.getElementById('newApiKeyInput').value.trim();
-    const customLabel = document.getElementById('newApiLabelInput').value.trim();
-    if (!rawInput) {
-      alert('Masukkan minimal satu Gemini API Key terlebih dahulu.');
-      return;
     }
 
-    const parsedKeys = rawInput
-      .split(/[\n,\s]+/)
-      .map(k => k.trim())
-      .filter(k => k.length > 15);
-
-    if (parsedKeys.length === 0) {
-      alert('Format API Key tidak valid.');
-      return;
-    }
-
-    let addedCount = 0;
-    parsedKeys.forEach((keyStr, idx) => {
-      const exists = apiKeysStore.some(item => item.key === keyStr);
-      if (!exists) {
-        const autoNum = apiKeysStore.length + 1;
-        const label = customLabel
-          ? (parsedKeys.length > 1 ? `${customLabel} #${idx + 1}` : customLabel)
-          : `API Key #${autoNum}`;
-
-        apiKeysStore.push({
-          id: 'key_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          key: keyStr,
-          label,
-          status: 'untested',
-          statusText: 'Belum dicek',
-          imageCapable: null,
-          revealed: false
-        });
-        addedCount++;
-      }
-    });
-
-    document.getElementById('newApiKeyInput').value = '';
-    document.getElementById('newApiLabelInput').value = '';
-    saveApiKeysToLocal();
-    renderApiKeyList();
-
-    if (addedCount > 0) {
-      const newlyAdded = apiKeysStore.slice(-addedCount);
-      newlyAdded.forEach(item => testSingleApiKey(item.id));
-    }
-  }
-
-  function removeApiKey(id) {
-    apiKeysStore = apiKeysStore.filter(item => item.id !== id);
-    saveApiKeysToLocal();
-    renderApiKeyList();
-  }
-
-  function clearAllApiKeys() {
-    if (apiKeysStore.length === 0) return;
-    if (!confirm('Hapus semua API Key yang tersimpan di browser ini?')) return;
-    apiKeysStore = [];
-    saveApiKeysToLocal();
-    renderApiKeyList();
-  }
-
-  function promoteApiKey(id) {
-    const idx = apiKeysStore.findIndex(item => item.id === id);
-    if (idx > 0) {
-      const [picked] = apiKeysStore.splice(idx, 1);
-      apiKeysStore.unshift(picked);
+    function removeApiKey(id) {
+      apiKeysStore = apiKeysStore.filter(item => item.id !== id);
       saveApiKeysToLocal();
       renderApiKeyList();
     }
-  }
 
-  function toggleRevealKey(id) {
-    const item = apiKeysStore.find(k => k.id === id);
-    if (item) {
-      item.revealed = !item.revealed;
+    function clearAllApiKeys() {
+      if (apiKeysStore.length === 0) return;
+      apiKeysStore = [];
+      saveApiKeysToLocal();
       renderApiKeyList();
-    }
-  }
-
-  function maskKeyString(key) {
-    if (!key || key.length < 12) return '••••••••';
-    return `${key.slice(0, 8)}••••••••••••••••${key.slice(-4)}`;
-  }
-
-  function renderApiKeyList() {
-    const list = document.getElementById('apiKeyList');
-    document.getElementById('apiKeyCountBadge').textContent = apiKeysStore.length;
-
-    if (apiKeysStore.length === 0) {
-      list.innerHTML = `<li class="api-item" style="justify-content:center; color:var(--muted); font-size:0.84rem;">Belum ada API Key tersimpan. Tambahkan satu atau beberapa Gemini API Key di atas.</li>`;
-      return;
+      showToast('Semua API Key dihapus dari browser.', 'info');
     }
 
-    list.innerHTML = '';
-    apiKeysStore.forEach((item, index) => {
-      const li = document.createElement('li');
-      li.className = 'api-item' + (index === 0 ? ' active-key' : '');
-
-      let badgeClass = 'status-untested';
-      if (item.status === 'testing') badgeClass = 'status-testing';
-      else if (item.status === 'ok') badgeClass = 'status-ok';
-      else if (item.status === 'warn') badgeClass = 'status-warn';
-      else if (item.status === 'error') badgeClass = 'status-error';
-
-      const primaryBadge = index === 0
-        ? `<span style="background:rgba(59,130,246,0.25); color:#93c5fd; padding:1px 7px; border-radius:4px; font-size:0.7rem; margin-left:6px;">PRIORITAS #1</span>`
-        : '';
-
-      li.innerHTML = `
-        <div class="api-info">
-          <div style="font-size:0.84rem; font-weight:600; color:#f8fafc;">
-            ${escapeHtml(item.label)} ${primaryBadge}
-          </div>
-          <div class="api-key-mask">${item.revealed ? escapeHtml(item.key) : maskKeyString(item.key)}</div>
-          <span class="status-pill ${badgeClass}">${escapeHtml(item.statusText)}</span>
-        </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleRevealKey('${item.id}')">${item.revealed ? 'Sembunyikan' : 'Lihat'}</button>
-          <button type="button" class="btn btn-warning btn-sm" onclick="testSingleApiKey('${item.id}')">Cek Koneksi</button>
-          ${index > 0 ? `<button type="button" class="btn btn-primary btn-sm" onclick="promoteApiKey('${item.id}')">Jadikan Utama</button>` : ''}
-          <button type="button" class="btn btn-danger btn-sm" onclick="removeApiKey('${item.id}')">Hapus</button>
-        </div>
-      `;
-      list.appendChild(li);
-    });
-  }
-
-  function escapeHtml(str) {
-    return String(str || '').replace(/[&<>"']/g, m => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[m]));
-  }
-
-  async function testSingleApiKey(id) {
-    const item = apiKeysStore.find(k => k.id === id);
-    if (!item) return;
-
-    item.status = 'testing';
-    item.statusText = '⏳ Mengecek koneksi Teks & Gambar...';
-    renderApiKeyList();
-
-    try {
-      const resText = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(item.key)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: 'Reply OK' }] }],
-          generationConfig: { maxOutputTokens: 5 }
-        })
-      });
-      const dataText = await resText.json();
-
-      if (!resText.ok || dataText.error) {
-        const msg = dataText.error?.message || `HTTP ${resText.status}`;
-        item.status = 'error';
-        item.imageCapable = false;
-        item.statusText = `❌ Gagal / Tidak Aktif: ${msg}`;
+    function promoteApiKey(id) {
+      const idx = apiKeysStore.findIndex(item => item.id === id);
+      if (idx > 0) {
+        const [picked] = apiKeysStore.splice(idx, 1);
+        apiKeysStore.unshift(picked);
         saveApiKeysToLocal();
         renderApiKeyList();
+      }
+    }
+
+    function toggleRevealKey(id) {
+      const item = apiKeysStore.find(k => k.id === id);
+      if (item) {
+        item.revealed = !item.revealed;
+        renderApiKeyList();
+      }
+    }
+
+    function maskKeyString(key) {
+      if (!key || key.length < 12) return '••••••••';
+      return `${key.slice(0, 8)}••••••••••••••••${key.slice(-4)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function renderApiKeyList() {
+      const list = document.getElementById('apiKeyList');
+      document.getElementById('apiKeyCountBadge').textContent = apiKeysStore.length;
+
+      if (apiKeysStore.length === 0) {
+        list.innerHTML = `<li class="rounded-xl bg-studio-bg border border-studio-border px-4 py-3 text-center text-xs text-slate-400">Belum ada API Key tersimpan. Tambahkan satu atau beberapa Gemini API Key di atas.</li>`;
         return;
       }
 
-      const resModels = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(item.key)}`);
-      const dataModels = await resModels.json();
-      const modelNames = (dataModels.models || []).map(m => m.name || '');
-      const hasImageModel = modelNames.some(n => n.includes('image') || n.includes('imagen'));
+      list.innerHTML = '';
+      apiKeysStore.forEach((item, index) => {
+        const li = document.createElement('li');
+        li.className = `flex flex-wrap items-center justify-between gap-3 rounded-xl p-3 border ${
+          index === 0 ? 'bg-indigo-500/10 border-indigo-500/50' : 'bg-studio-bg border-studio-border'
+        }`;
 
-      if (hasImageModel) {
-        item.status = 'ok';
-        item.imageCapable = true;
-        item.statusText = '✅ Aktif (Teks & Generate Gambar Siap)';
-      } else {
-        item.status = 'warn';
-        item.imageCapable = false;
-        item.statusText = '⚠️ Aktif Teks Saja (Model Gambar tidak tersedia di proyek ini)';
-      }
-    } catch (e) {
-      item.status = 'error';
-      item.imageCapable = false;
-      item.statusText = `❌ Error Jaringan: ${e.message}`;
-    }
+        let badgeClass = 'bg-slate-500/20 text-slate-300';
+        if (item.status === 'testing') badgeClass = 'bg-indigo-500/20 text-indigo-300';
+        else if (item.status === 'ok') badgeClass = 'bg-emerald-500/20 text-emerald-300';
+        else if (item.status === 'warn') badgeClass = 'bg-amber-500/20 text-amber-300';
+        else if (item.status === 'error') badgeClass = 'bg-red-500/20 text-red-300';
 
-    saveApiKeysToLocal();
-    renderApiKeyList();
-  }
+        const primaryBadge = index === 0
+          ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-indigo-500/25 text-indigo-300 text-[10px] font-bold">PRIORITAS #1</span>`
+          : '';
 
-  async function testAllApiKeys() {
-    if (apiKeysStore.length === 0) {
-      alert('Belum ada API Key yang tersimpan untuk dicek.');
-      return;
-    }
-    const btn = document.getElementById('btnTestAllApis');
-    btn.disabled = true;
-    btn.textContent = '⏳ Mengecek semua...';
-
-    for (const item of apiKeysStore) {
-      await testSingleApiKey(item.id);
-    }
-
-    btn.disabled = false;
-    btn.textContent = '🩺 Cek Semua API';
-  }
-
-  function getOrderedCandidateKeys(preferImage = false) {
-    if (apiKeysStore.length === 0) return [];
-    return [...apiKeysStore].sort((a, b) => {
-      const score = (k) => {
-        if (preferImage && k.status === 'ok' && k.imageCapable) return 0;
-        if (k.status === 'ok') return 1;
-        if (k.status === 'untested' || k.status === 'warn') return 2;
-        return 3;
-      };
-      return score(a) - score(b);
-    });
-  }
-
-  function updateEngineStatusHint() {
-    const hint = document.getElementById('engineStatusHint');
-    const activeCount = apiKeysStore.filter(k => k.status === 'ok' || k.status === 'warn').length;
-    const totalCount = apiKeysStore.length;
-
-    if (totalCount > 0) {
-      hint.innerHTML = `<span style="color:#6ee7b7;">✓ Tersimpan ${totalCount} Gemini API Key lokal (${activeCount} terverifikasi aktif) — rotasi otomatis aktif.</span>`;
-    } else if (hasValidToken()) {
-      hint.innerHTML = `<span style="color:#6ee7b7;">✓ Terhubung ke Akun Google OAuth.</span>`;
-    } else {
-      hint.textContent = 'Status Koneksi: Belum ada API Key tersimpan atau Akun Google terhubung.';
-    }
-  }
-
-  // ==========================================
-  // GOOGLE IDENTITY SERVICES (OAUTH LANGSUNG)
-  // ==========================================
-  function initGoogleOAuth() {
-    if (!window.google || !google.accounts || !google.accounts.oauth2) {
-      setTimeout(initGoogleOAuth, 400);
-      return;
-    }
-
-    tokenClient = google.accounts.oauth2.initTokenClient({
-      client_id: GOOGLE_CLIENT_ID,
-      scope: GEMINI_OAUTH_SCOPE,
-      callback: async (tokenResponse) => {
-        if (tokenResponse && tokenResponse.access_token) {
-          googleAccessToken = tokenResponse.access_token;
-          googleTokenExpiry = Date.now() + (Number(tokenResponse.expires_in || 3500) * 1000);
-          await fetchGoogleUserEmail();
-          updateConnectionUI(true);
-        }
-      }
-    });
-  }
-
-  function connectGoogleAccount() {
-    if (!tokenClient) initGoogleOAuth();
-    tokenClient.requestAccessToken({ prompt: 'consent' });
-  }
-
-  function disconnectGoogle() {
-    if (googleAccessToken && window.google?.accounts?.oauth2) {
-      google.accounts.oauth2.revoke(googleAccessToken, () => {});
-    }
-    googleAccessToken = null;
-    googleTokenExpiry = 0;
-    updateConnectionUI(false);
-  }
-
-  async function fetchGoogleUserEmail() {
-    if (!googleAccessToken) return;
-    try {
-      const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-        headers: { 'Authorization': `Bearer ${googleAccessToken}` }
+        li.innerHTML = `
+          <div class="flex flex-col gap-1 min-w-[210px] flex-1">
+            <div class="text-xs font-bold text-white">${escapeHtml(item.label)} ${primaryBadge}</div>
+            <div class="text-xs font-mono text-slate-300">${item.revealed ? escapeHtml(item.key) : maskKeyString(item.key)}</div>
+            <span class="inline-block w-fit px-2 py-0.5 rounded-full text-[11px] font-semibold ${badgeClass}">${escapeHtml(item.statusText)}</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="toggleRevealKey('${item.id}')" class="px-2.5 py-1 rounded-lg bg-studio-surface hover:bg-slate-800 border border-studio-border text-[11px] font-semibold text-slate-200 cursor-pointer">${item.revealed ? 'Sembunyikan' : 'Lihat'}</button>
+            <button type="button" onclick="testSingleApiKey('${item.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold cursor-pointer">Cek Koneksi</button>
+            ${index > 0 ? `<button type="button" onclick="promoteApiKey('${item.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold cursor-pointer">Jadikan Utama</button>` : ''}
+            <button type="button" onclick="removeApiKey('${item.id}')" class="px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-300 text-[11px] font-semibold cursor-pointer">Hapus</button>
+          </div>
+        `;
+        list.appendChild(li);
       });
-      if (res.ok) {
-        const info = await res.json();
-        if (info.email) {
-          document.getElementById('userStatusText').textContent = `✓ ${info.email}`;
-        }
-      }
-    } catch (e) {}
-  }
-
-  function updateConnectionUI(connected) {
-    const btn = document.getElementById('btnGoogleConnect');
-    const pill = document.getElementById('userProfilePill');
-    btn.style.display = connected ? 'none' : 'inline-flex';
-    pill.style.display = connected ? 'inline-flex' : 'none';
-    updateEngineStatusHint();
-  }
-
-  function hasValidToken() {
-    return Boolean(googleAccessToken && Date.now() < googleTokenExpiry);
-  }
-
-  // ==========================================
-  // PROMPT & JUDUL GENERATOR
-  // ==========================================
-  function applyVisualStyle() {
-    const selected = document.getElementById('visualStyleSelect').value;
-    document.getElementById('col1Output').value = VISUAL_STYLES[selected] || VISUAL_STYLES.pixar;
-  }
-
-  function syncThumbnailBadge() {
-    const series = document.getElementById('seriesName').value.trim();
-    document.getElementById('thumbTopTag').value = series ? series.toUpperCase() : '';
-    renderThumbnail();
-  }
-
-  function copyText(elementId, btnElement) {
-    const el = document.getElementById(elementId);
-    if (!el.value.trim()) return;
-    navigator.clipboard.writeText(el.value).then(() => {
-      const original = btnElement.textContent;
-      btnElement.textContent = 'Tersalin!';
-      btnElement.classList.add('copied');
-      setTimeout(() => {
-        btnElement.textContent = original;
-        btnElement.classList.remove('copied');
-      }, 1800);
-    });
-  }
-
-  function copyRawString(text, btnElement) {
-    navigator.clipboard.writeText(text).then(() => {
-      const original = btnElement.textContent;
-      btnElement.textContent = 'Tersalin!';
-      btnElement.classList.add('copied');
-      setTimeout(() => {
-        btnElement.textContent = original;
-        btnElement.classList.remove('copied');
-      }, 1800);
-    });
-  }
-
-  async function fetchYouTubeMetadata(url) {
-    try {
-      const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`;
-      const res = await fetch(oembedUrl);
-      if (!res.ok) return null;
-      return await res.json();
-    } catch (e) {
-      return null;
     }
-  }
 
-  function buildVoiceDescription() {
-    const gender = document.getElementById('voiceGender').value;
-    const age = document.getElementById('voiceAge').value;
-    const genderText = gender === 'female' ? 'female' : 'male';
-    if (age === 'child') return `an expressive Indonesian ${genderText} child voice (young kid narrator, cheerful and curious tone)`;
-    if (age === 'young adult') return `an energetic Indonesian young adult ${genderText} voice (friendly, relatable, and conversational tone)`;
-    return `a warm, clear Indonesian adult ${genderText} voice (articulate, engaging, and conversational storytelling tone)`;
-  }
+    async function testSingleApiKey(id) {
+      const item = apiKeysStore.find(k => k.id === id);
+      if (!item) return;
 
-  function buildDurationInstruction() {
-    const dur = document.getElementById('videoDuration').value;
-    const map = {
-      auto: "",
-      "60s": "Target a tight, fast-paced 60-second (1-minute) YouTube Shorts format—keep explanations punchy, concise, and straight to the core highlights.",
-      "90s": "Target a dynamic 90-second (1.5-minute) short-form video format—deliver crisp points with smooth, engaging pacing.",
-      "3m": "Target a concise 3-minute video length—cover the main points clearly without unnecessary filler.",
-      "5m": "Target a well-paced 5-minute video length—balance storytelling depth with clear, structured explanations.",
-      "8m": "Target an in-depth 8-minute video length—explore each angle, historical context, and nuance thoroughly.",
-      "10m": "Target a comprehensive 10-minute deep-dive video length—unpack every detail, example, and perspective completely."
+      item.status = 'testing';
+      item.statusText = '⏳ Mengecek koneksi Teks & Gambar...';
+      renderApiKeyList();
+
+      try {
+        const resText = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(item.key)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: 'Reply OK' }] }],
+            generationConfig: { maxOutputTokens: 5 }
+          })
+        });
+        const dataText = await resText.json();
+
+        if (!resText.ok || dataText.error) {
+          const msg = dataText.error?.message || `HTTP ${resText.status}`;
+          item.status = 'error';
+          item.imageCapable = false;
+          item.statusText = `❌ Gagal / Tidak Aktif: ${msg}`;
+          saveApiKeysToLocal();
+          renderApiKeyList();
+          return;
+        }
+
+        const resModels = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(item.key)}`);
+        const dataModels = await resModels.json();
+        const modelNames = (dataModels.models || []).map(m => m.name || '');
+        const hasImageModel = modelNames.some(n => n.includes('image') || n.includes('imagen'));
+
+        if (hasImageModel) {
+          item.status = 'ok';
+          item.imageCapable = true;
+          item.statusText = '✅ Aktif (Teks & Generate Gambar Siap)';
+        } else {
+          item.status = 'warn';
+          item.imageCapable = false;
+          item.statusText = '⚠️ Aktif Teks Saja (Model Gambar tidak tersedia di proyek ini)';
+        }
+      } catch (e) {
+        item.status = 'error';
+        item.imageCapable = false;
+        item.statusText = `❌ Error Jaringan: ${e.message}`;
+      }
+
+      saveApiKeysToLocal();
+      renderApiKeyList();
+    }
+
+    async function testAllApiKeys() {
+      if (apiKeysStore.length === 0) {
+        showToast('Belum ada API Key yang tersimpan untuk dicek.', 'info');
+        return;
+      }
+      const btn = document.getElementById('btnTestAllApis');
+      btn.disabled = true;
+      btn.textContent = '⏳ Mengecek semua...';
+
+      for (const item of apiKeysStore) {
+        await testSingleApiKey(item.id);
+      }
+
+      btn.disabled = false;
+      btn.textContent = '🩺 Cek Semua API';
+      showToast('Pengecekan seluruh API Key selesai.', 'success');
+    }
+
+    function getOrderedCandidateKeys(preferImage = false) {
+      if (apiKeysStore.length === 0) return [];
+      return [...apiKeysStore].sort((a, b) => {
+        const score = (k) => {
+          if (preferImage && k.status === 'ok' && k.imageCapable) return 0;
+          if (k.status === 'ok') return 1;
+          if (k.status === 'untested' || k.status === 'warn') return 2;
+          return 3;
+        };
+        return score(a) - score(b);
+      });
+    }
+
+    function updateEngineStatusHint() {
+      const hint = document.getElementById('engineStatusHint');
+      const activeCount = apiKeysStore.filter(k => k.status === 'ok' || k.status === 'warn').length;
+      const totalCount = apiKeysStore.length;
+
+      if (totalCount > 0) {
+        hint.innerHTML = `<span class="text-emerald-400">✓ Tersimpan ${totalCount} Gemini API Key lokal (${activeCount} terverifikasi aktif) — rotasi otomatis aktif.</span>`;
+      } else if (hasValidToken()) {
+        hint.innerHTML = `<span class="text-emerald-400">✓ Terhubung ke Akun Google OAuth.</span>`;
+      } else {
+        hint.textContent = 'Status Koneksi: Belum ada API Key tersimpan atau Akun Google terhubung.';
+      }
+    }
+
+    // =========================================================================
+    // GOOGLE IDENTITY SERVICES (OAUTH)
+    // =========================================================================
+    function initGoogleOAuth() {
+      if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        setTimeout(initGoogleOAuth, 400);
+        return;
+      }
+
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope: GEMINI_OAUTH_SCOPE,
+        callback: async (tokenResponse) => {
+          if (tokenResponse && tokenResponse.access_token) {
+            googleAccessToken = tokenResponse.access_token;
+            googleTokenExpiry = Date.now() + (Number(tokenResponse.expires_in || 3500) * 1000);
+            await fetchGoogleUserEmail();
+            updateConnectionUI(true);
+            showToast('Berhasil terhubung ke Akun Google!', 'success');
+          }
+        }
+      });
+    }
+
+    function connectGoogleAccount() {
+      if (!tokenClient) initGoogleOAuth();
+      tokenClient.requestAccessToken({ prompt: 'consent' });
+    }
+
+    function disconnectGoogle() {
+      if (googleAccessToken && window.google?.accounts?.oauth2) {
+        google.accounts.oauth2.revoke(googleAccessToken, () => {});
+      }
+      googleAccessToken = null;
+      googleTokenExpiry = 0;
+      updateConnectionUI(false);
+    }
+
+    async function fetchGoogleUserEmail() {
+      if (!googleAccessToken) return;
+      try {
+        const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+          headers: { 'Authorization': `Bearer ${googleAccessToken}` }
+        });
+        if (res.ok) {
+          const info = await res.json();
+          if (info.email) {
+            document.getElementById('userStatusText').textContent = `✓ ${info.email}`;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function updateConnectionUI(connected) {
+      const btn = document.getElementById('btnGoogleConnect');
+      const pill = document.getElementById('userProfilePill');
+      if (connected) {
+        btn.classList.add('hidden');
+        pill.classList.remove('hidden');
+        pill.classList.add('inline-flex');
+      } else {
+        btn.classList.remove('hidden');
+        pill.classList.add('hidden');
+        pill.classList.remove('inline-flex');
+      }
+      updateEngineStatusHint();
+    }
+
+    function hasValidToken() {
+      return Boolean(googleAccessToken && Date.now() < googleTokenExpiry);
+    }
+
+    // =========================================================================
+    // TAB 1: PROMPT GENERATOR LOGIC
+    // =========================================================================
+    const VISUAL_STYLES = {
+      pixar: "3D animated film style inspired by Disney and Pixar, featuring expressive stylized characters with large emotive eyes, soft cinematic lighting, warm vibrant colors, rich textures, and smooth depth of field. Strictly non-photorealistic.",
+      comic_dark: "2D dark semi-realistic comic book and graphic novel illustration style, dramatic ink linework, moody chiaroscuro shadows, rich atmospheric shading, expressive non-photorealistic character art.",
+      webtoon_thriller: "2D Korean webtoon and manhwa digital illustration style, crisp cel-shaded line art, dramatic lighting, expressive stylized faces, atmospheric background painting, non-realistic 2D art.",
+      ghibli: "2D hand-drawn Japanese anime style inspired by Studio Ghibli, lush painted watercolor backgrounds, soft nostalgic lighting, charming stylized animated characters, completely non-photorealistic.",
+      storybook: "Whimsical children's storybook illustration style, soft watercolor and gouache brush textures, warm pastel palette, gentle hand-drawn ink outlines, charming non-realistic characters.",
+      claymation: "3D stop-motion claymation animation style, handcrafted sculpted clay textures with subtle fingerprint details, miniature diorama sets, warm studio lighting, stylized non-realistic figures.",
+      papercut: "Layered 3D paper cutout and shadow-box diorama illustration style, textured cardstock layers, soft drop shadows creating depth, warm ambient glow, stylized paper-craft characters.",
+      spiderverse: "Stylized 3D comic animation inspired by Into the Spider-Verse, visible halftone dot patterns, vibrant neon color accents, expressive hand-drawn ink lines over 3D geometry, non-photorealistic.",
+      flat_vector: "Modern flat vector 2D motion graphics style inspired by Kurzgesagt, clean geometric shapes, vibrant contrasting colors, smooth gradients, minimalist stylized icons and characters.",
+      vintage_cartoon: "Classic 1930s retro rubber-hose 2D cartoon animation style, vintage ink-and-paint aesthetic, warm sepia and muted Technicolor tones, bouncy expressive non-realistic characters.",
+      lowpoly: "Stylized 3D low-poly isometric diorama animation style, clean faceted geometric surfaces, soft ambient occlusion lighting, vibrant color palette, charming toy-like non-realistic figures.",
+      oil_painting: "Expressive animated impasto oil painting style, visible textured brushstrokes, rich museum-grade color harmony, painterly light and shadow, strictly artistic non-photorealistic look."
     };
-    return map[dur] || "";
-  }
 
-  function cleanYouTubeTitle(rawTitle) {
-    if (!rawTitle) return '';
-    return rawTitle.replace(/\s*[-|]\s*(TAYO|EPS|EPISODE|PART|#)\s*\d+.*$/i, '').replace(/\s+/g, ' ').trim();
-  }
+    let currentTopicEnglish = "ancient history and mysterious questions";
 
-  function toTitleCase(str) {
-    return str.toLowerCase().replace(/(?:^|\s)\S/g, a => a.toUpperCase());
-  }
+    function applyVisualStyle() {
+      const selected = document.getElementById('visualStyleSelect').value;
+      document.getElementById('col1Output').value = VISUAL_STYLES[selected] || VISUAL_STYLES.pixar;
+    }
 
-  function generateTitleSuggestions(cleanTitle, extraNotes, seriesName, epSuffix, isShorts) {
-    const baseTopic = extraNotes ? extraNotes : (cleanTitle ? toTitleCase(cleanTitle) : 'Misteri & Fakta Tersembunyi');
-    const parts = baseTopic.split(/,| hingga | dan | & /i).map(s => s.trim()).filter(Boolean);
-    const mainHighlight = parts[0] || baseTopic;
-    const secondHighlight = parts[1] || '';
-    const suffix = ` | ${seriesName}${epSuffix}${isShorts ? ' #Shorts' : ''}`;
+    function syncThumbnailBadge() {
+      const series = document.getElementById('seriesName').value.trim();
+      document.getElementById('thumbTopTag').value = series ? series.toUpperCase() : '';
+      renderThumbnail();
+    }
 
-    return [
-      `${baseTopic}${suffix}`,
-      secondHighlight 
-        ? `Fakta Tersembunyi: ${mainHighlight} Hingga ${secondHighlight}${suffix}`
-        : `Fakta di Balik ${mainHighlight} yang Jarang Dibahas${suffix}`,
-      `Ternyata Begini Penjelasan Sebenarnya Soal ${mainHighlight}!${suffix}`,
-      `Pertanyaan Kritis: Mengupas Tuntas ${mainHighlight}${suffix}`,
-      `Bukan Sekadar Cerita Biasa — Bedah Sudut Pandang ${mainHighlight}${suffix}`
-    ];
-  }
+    function copyText(elementId, btnElement) {
+      const el = document.getElementById(elementId);
+      if (!el.value.trim()) return;
+      navigator.clipboard.writeText(el.value).then(() => {
+        const original = btnElement.textContent;
+        btnElement.textContent = 'Tersalin!';
+        showToast('Teks berhasil disalin ke clipboard!', 'success');
+        setTimeout(() => { btnElement.textContent = original; }, 1600);
+      });
+    }
 
-  async function tryGeminiTextAnalysis(ytUrl, rawTitle, seriesName, epSuffix, voiceInstruction, durationInstruction, extraNotes) {
-    const candidateKeys = getOrderedCandidateKeys(false);
-    if (candidateKeys.length === 0 && !hasValidToken()) return null;
+    function copyRawString(text, btnElement) {
+      navigator.clipboard.writeText(text).then(() => {
+        const original = btnElement.textContent;
+        btnElement.textContent = 'Tersalin!';
+        showToast('Judul berhasil disalin!', 'success');
+        setTimeout(() => { btnElement.textContent = original; }, 1600);
+      });
+    }
 
-    const prompt = `Anda adalah asisten kreatif kanal YouTube "Agus Siahaan" untuk seri "${seriesName}".
+    async function fetchYouTubeMetadata(url) {
+      try {
+        const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`;
+        const res = await fetch(oembedUrl);
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function buildVoiceDescription() {
+      const gender = document.getElementById('voiceGender').value;
+      const age = document.getElementById('voiceAge').value;
+      const genderText = gender === 'female' ? 'female' : 'male';
+      if (age === 'child') return `an expressive Indonesian ${genderText} child voice (young kid narrator, cheerful and curious tone)`;
+      if (age === 'young adult') return `an energetic Indonesian young adult ${genderText} voice (friendly, relatable, and conversational tone)`;
+      return `a warm, clear Indonesian adult ${genderText} voice (articulate, engaging, and conversational storytelling tone)`;
+    }
+
+    function buildDurationInstruction() {
+      const dur = document.getElementById('videoDuration').value;
+      const map = {
+        auto: "",
+        "60s": "Target a tight, fast-paced 60-second (1-minute) YouTube Shorts format—keep explanations punchy, concise, and straight to the core highlights.",
+        "90s": "Target a dynamic 90-second (1.5-minute) short-form video format—deliver crisp points with smooth, engaging pacing.",
+        "3m": "Target a concise 3-minute video length—cover the main points clearly without unnecessary filler.",
+        "5m": "Target a well-paced 5-minute video length—balance storytelling depth with clear, structured explanations.",
+        "8m": "Target an in-depth 8-minute video length—explore each angle, historical context, and nuance thoroughly.",
+        "10m": "Target a comprehensive 10-minute deep-dive video length—unpack every detail, example, and perspective completely."
+      };
+      return map[dur] || "";
+    }
+
+    function cleanYouTubeTitle(rawTitle) {
+      if (!rawTitle) return '';
+      return rawTitle.replace(/\s*[-|]\s*(TAYO|EPS|EPISODE|PART|#)\s*\d+.*$/i, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function toTitleCase(str) {
+      return str.toLowerCase().replace(/(?:^|\s)\S/g, a => a.toUpperCase());
+    }
+
+    function generateTitleSuggestions(cleanTitle, extraNotes, seriesName, epSuffix, isShorts) {
+      const baseTopic = extraNotes ? extraNotes : (cleanTitle ? toTitleCase(cleanTitle) : 'Misteri & Fakta Tersembunyi');
+      const parts = baseTopic.split(/,| hingga | dan | & /i).map(s => s.trim()).filter(Boolean);
+      const mainHighlight = parts[0] || baseTopic;
+      const secondHighlight = parts[1] || '';
+      const suffix = ` | ${seriesName}${epSuffix}${isShorts ? ' #Shorts' : ''}`;
+
+      return [
+        `${baseTopic}${suffix}`,
+        secondHighlight
+          ? `Fakta Tersembunyi: ${mainHighlight} Hingga ${secondHighlight}${suffix}`
+          : `Fakta di Balik ${mainHighlight} yang Jarang Dibahas${suffix}`,
+        `Ternyata Begini Penjelasan Sebenarnya Soal ${mainHighlight}!${suffix}`,
+        `Pertanyaan Kritis: Mengupas Tuntas ${mainHighlight}${suffix}`,
+        `Bukan Sekadar Cerita Biasa — Bedah Sudut Pandang ${mainHighlight}${suffix}`
+      ];
+    }
+
+    async function tryGeminiTextAnalysis(ytUrl, rawTitle, seriesName, epSuffix, voiceInstruction, durationInstruction, extraNotes) {
+      const candidateKeys = getOrderedCandidateKeys(false);
+      if (candidateKeys.length === 0 && !hasValidToken()) return null;
+
+      const prompt = `Anda adalah asisten kreatif kanal YouTube "Agus Siahaan" untuk seri "${seriesName}".
 Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extraNotes}"), kembalikan JSON murni:
 {
   "custom_prompt": "Start with an engaging hook about the topic, then welcome viewers with \\"Selamat datang di ${seriesName}\\". Strictly avoid using generic default phrases like \\"eksplorasi visual\\". Focus the discussion on: [rangkum poin utama video dalam bahasa Inggris]. ${durationInstruction} Narrate the entire video in Indonesian using ${voiceInstruction}. Present multiple perspectives fairly and clearly, and conclude the video by inviting viewers to share their own perspective in the comments for the next episode of \\"${seriesName}\\".",
@@ -1375,734 +1250,1236 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
   "ai_image_prompt": "Deskripsi gambar thumbnail YouTube sinematik dan dramatis dalam bahasa Indonesia yang menggambarkan topik video ini secara visual"
 }`;
 
-    for (const keyItem of candidateKeys) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(keyItem.key)}`;
-      try {
-        let res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }, ...(ytUrl ? [{ file_data: { file_uri: ytUrl } }] : [])] }],
-            generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
-          })
-        });
-        let data = await res.json();
-
-        if (data.error && ytUrl) {
-          res = await fetch(endpoint, {
+      for (const keyItem of candidateKeys) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(keyItem.key)}`;
+        try {
+          let res = await fetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }, ...(ytUrl ? [{ file_data: { file_uri: ytUrl } }] : [])] }],
+              generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
+            })
+          });
+          let data = await res.json();
+
+          if (data.error && ytUrl) {
+            res = await fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
+              })
+            });
+            data = await res.json();
+          }
+
+          if (data.candidates) {
+            if (keyItem.status === 'untested') {
+              keyItem.status = 'ok';
+              keyItem.statusText = '✅ Aktif (Terverifikasi saat Generate)';
+              saveApiKeysToLocal();
+              renderApiKeyList();
+            }
+            return JSON.parse(data.candidates[0].content.parts[0].text);
+          } else if (data.error) {
+            keyItem.status = 'error';
+            keyItem.statusText = `❌ ${data.error.message}`;
+            saveApiKeysToLocal();
+            renderApiKeyList();
+          }
+        } catch (e) {}
+      }
+
+      if (hasValidToken()) {
+        try {
+          const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${googleAccessToken}`
+            },
             body: JSON.stringify({
               contents: [{ parts: [{ text: prompt }] }],
               generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
             })
           });
-          data = await res.json();
-        }
-
-        if (data.candidates) {
-          if (keyItem.status === 'untested') {
-            keyItem.status = 'ok';
-            keyItem.statusText = '✅ Aktif (Terverifikasi saat Generate)';
-            saveApiKeysToLocal();
-            renderApiKeyList();
+          const data = await res.json();
+          if (data.candidates) {
+            return JSON.parse(data.candidates[0].content.parts[0].text);
           }
-          return JSON.parse(data.candidates[0].content.parts[0].text);
-        } else if (data.error) {
-          keyItem.status = 'error';
-          keyItem.statusText = `❌ ${data.error.message}`;
-          saveApiKeysToLocal();
-          renderApiKeyList();
-        }
-      } catch (e) {}
+        } catch (e) {}
+      }
+
+      return null;
     }
 
-    if (hasValidToken()) {
+    function sendTitleToThumbnailTab(fullTitle) {
+      fullGeneratedThumbObj = null;
+      const cleanPart = fullTitle.split('|')[0].trim().toUpperCase();
+      const words = cleanPart.split(' ');
+      if (words.length <= 3) {
+        document.getElementById('thumbLine1').value = cleanPart;
+        document.getElementById('thumbLine2').value = '';
+      } else {
+        const mid = Math.ceil(words.length / 2);
+        document.getElementById('thumbLine1').value = words.slice(0, mid).join(' ');
+        document.getElementById('thumbLine2').value = words.slice(mid).join(' ');
+      }
+      switchMainTab('thumbnail');
+      showToast('Judul dikirim ke Tab Thumbnail Generator!', 'success');
+    }
+
+    async function generatePromptTab() {
+      const ytUrl = document.getElementById('ytUrl').value.trim();
+      const seriesName = document.getElementById('seriesName').value.trim() || 'Beda Sudut Pandang';
+      const episodeNum = document.getElementById('episodeNum').value.trim();
+      const extraNotes = document.getElementById('extraNotes').value.trim();
+      const durValue = document.getElementById('videoDuration').value;
+      const voiceInstruction = buildVoiceDescription();
+      const durationInstruction = buildDurationInstruction();
+      const metaBox = document.getElementById('videoMetaBox');
+
+      if (!ytUrl && !extraNotes) {
+        showToast('Harap masukkan Link Video YouTube atau Topik Pembahasan terlebih dahulu.', 'info');
+        return;
+      }
+
+      const btnTop = document.getElementById('generateBtn');
+      const btnBot = document.getElementById('generateBtnBottom');
+      btnTop.disabled = true;
+      btnBot.disabled = true;
+      btnTop.innerHTML = '<span>⏳ Memproses...</span>';
+      btnBot.innerHTML = '<span>⏳ Memproses video & menyusun prompt...</span>';
+
+      let rawTitle = '';
+      let authorName = '';
+
+      if (ytUrl) {
+        const meta = await fetchYouTubeMetadata(ytUrl);
+        if (meta && meta.title) {
+          rawTitle = meta.title;
+          authorName = meta.author_name || '';
+          metaBox.classList.remove('hidden');
+          metaBox.innerHTML = `<strong>Video Terdeteksi:</strong> ${escapeHtml(rawTitle)} ${authorName ? `<em>(${escapeHtml(authorName)})</em>` : ''}`;
+        } else {
+          metaBox.classList.remove('hidden');
+          metaBox.innerHTML = `<strong>Info:</strong> Metadata judul tidak dapat ditarik otomatis. Prompt tetap disusun dari sumber utama.`;
+        }
+      } else {
+        metaBox.classList.add('hidden');
+      }
+
+      const cleanTitle = cleanYouTubeTitle(rawTitle);
+      const epSuffix = episodeNum ? ` #${episodeNum.padStart(2, '0')}` : '';
+      const isShorts = (durValue === '60s' || durValue === '90s');
+      currentTopicEnglish = extraNotes || cleanTitle || "ancient history and mysterious questions";
+
+      const aiResult = await tryGeminiTextAnalysis(ytUrl, rawTitle, seriesName, epSuffix, voiceInstruction, durationInstruction, extraNotes);
+
+      let titles = [];
+      if (aiResult && aiResult.custom_prompt) {
+        document.getElementById('col2Output').value = aiResult.custom_prompt;
+        titles = aiResult.titles || [];
+        if (aiResult.thumb_sub) document.getElementById('thumbHeaderSub').value = aiResult.thumb_sub;
+        if (aiResult.thumb_line1) document.getElementById('thumbLine1').value = aiResult.thumb_line1;
+        if (aiResult.thumb_line2) document.getElementById('thumbLine2').value = aiResult.thumb_line2;
+        if (aiResult.ai_image_prompt) document.getElementById('aiImagePrompt').value = aiResult.ai_image_prompt;
+      } else {
+        const topicFocus = extraNotes
+          ? `${extraNotes}${cleanTitle ? ` (referenced from "${cleanTitle}")` : ''}`
+          : (cleanTitle ? `all the key questions, historical facts, and perspectives discussed in "${cleanTitle}"` : 'all the main questions and perspectives from the provided source');
+
+        const partsCol2 = [
+          `Start with an engaging hook about the topic, then welcome viewers with "Selamat datang di ${seriesName}". Strictly avoid using generic default phrases like "eksplorasi visual".`,
+          `Focus the discussion on: ${topicFocus}.`,
+          durationInstruction,
+          `Narrate the entire video in Indonesian using ${voiceInstruction}.`,
+          `Present multiple perspectives fairly and clearly, and conclude the video by inviting viewers to share their own perspective in the comments for the next episode of "${seriesName}".`
+        ].filter(Boolean);
+
+        document.getElementById('col2Output').value = partsCol2.join(' ');
+        titles = generateTitleSuggestions(cleanTitle, extraNotes, seriesName, epSuffix, isShorts);
+        document.getElementById('thumbHeaderSub').value = 'BEDAH SUDUT PANDANG';
+        document.getElementById('aiImagePrompt').value = `Buatkan thumbnail YouTube sinematik tentang ${extraNotes || cleanTitle}, pencahayaan dramatis kontras tinggi, kualitas HD`;
+      }
+
+      const titleList = document.getElementById('titleList');
+      titleList.innerHTML = '';
+      titles.forEach((title) => {
+        const li = document.createElement('li');
+        li.className = 'flex flex-wrap items-center justify-between gap-3 rounded-xl bg-studio-bg border border-studio-border px-4 py-3 text-xs sm:text-sm text-slate-100';
+
+        const span = document.createElement('span');
+        span.textContent = title;
+
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'flex items-center gap-2 shrink-0';
+
+        const useThumbBtn = document.createElement('button');
+        useThumbBtn.type = 'button';
+        useThumbBtn.className = 'px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold transition cursor-pointer';
+        useThumbBtn.textContent = 'Pakai di Thumbnail';
+        useThumbBtn.onclick = () => sendTitleToThumbnailTab(title);
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'px-3 py-1.5 rounded-lg bg-studio-surface hover:bg-slate-800 border border-studio-border text-xs font-semibold text-slate-200 transition cursor-pointer';
+        copyBtn.textContent = 'Salin';
+        copyBtn.onclick = () => copyRawString(title, copyBtn);
+
+        actionsDiv.appendChild(useThumbBtn);
+        actionsDiv.appendChild(copyBtn);
+
+        li.appendChild(span);
+        li.appendChild(actionsDiv);
+        titleList.appendChild(li);
+      });
+
+      if (isShorts) {
+        document.getElementById('thumbAspect').value = '9:16';
+        changeCanvasAspect(false);
+      }
+      document.getElementById('thumbTopTag').value = seriesName.toUpperCase();
+
+      btnTop.disabled = false;
+      btnBot.disabled = false;
+      btnTop.innerHTML = '<span>⚡ Generate Prompt & Saran Judul</span>';
+      btnBot.innerHTML = '<span>⚡ Generate Prompt & Saran Judul</span>';
+      showToast('Prompt & Saran Judul berhasil dibuat!', 'success');
+    }
+
+    // =========================================================================
+    // TAB 2: SHORT VIDEO HOOK GENERATOR LOGIC (DARI SCRIPT USER)
+    // =========================================================================
+    const HOOK_STYLES = [
+      {
+        id: 'shocking_fact',
+        name: 'Fakta Mengejutkan / Miskonsepsi',
+        badge: 'CTR Tertinggi',
+        badgeColor: 'text-amber-400 bg-amber-500/10 border-amber-500/30',
+        icon: 'zap',
+        desc: 'Langsung mematahkan asumsi umum penonton dengan fakta yang kontras.'
+      },
+      {
+        id: 'historical_mystery',
+        name: 'Misteri Sejarah & Rasa Penasaran',
+        badge: 'Retensi Tinggi',
+        badgeColor: 'text-purple-400 bg-purple-500/10 border-purple-500/30',
+        icon: 'compass',
+        desc: 'Mengajak penonton menelusuri detail tersembunyi & konteks masa lalu.'
+      },
+      {
+        id: 'challenge_question',
+        name: 'Pertanyaan Tantangan / Retoris',
+        badge: 'Engagement',
+        badgeColor: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
+        icon: 'message-circle-question',
+        desc: 'Menantang pengetahuan penonton agar aktif berpikir dan berkomentar.'
+      },
+      {
+        id: 'time_contrast',
+        name: 'Kontras Waktu & Era',
+        badge: 'Storytelling',
+        badgeColor: 'text-indigo-400 bg-indigo-500/10 border-indigo-500/30',
+        icon: 'history',
+        desc: 'Membandingkan cara pandang masa kini dengan realitas garis waktu aslinya.'
+      }
+    ];
+
+    let hookState = {
+      selectedStyle: 'shocking_fact',
+      selectedHookIndex: 0,
+      generatedHooks: [],
+      parsedPoints: []
+    };
+
+    function copyTextToClipboard(text, successMsg = 'Teks berhasil disalin!') {
+      const tempTextArea = document.createElement('textarea');
+      tempTextArea.value = text;
+      tempTextArea.style.position = 'fixed';
+      tempTextArea.style.left = '-9999px';
+      tempTextArea.style.top = '0';
+      document.body.appendChild(tempTextArea);
+      tempTextArea.focus();
+      tempTextArea.select();
+
       try {
-        const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${googleAccessToken}`
-          },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
-          })
-        });
-        const data = await res.json();
-        if (data.candidates) {
-          return JSON.parse(data.candidates[0].content.parts[0].text);
+        const successful = document.execCommand('copy');
+        if (successful) {
+          showToast(successMsg, 'success');
+        } else {
+          showToast('Gagal menyalin teks. Silakan salin secara manual.', 'info');
+        }
+      } catch (err) {
+        showToast('Terjadi kesalahan saat menyalin teks.', 'info');
+      }
+      document.body.removeChild(tempTextArea);
+    }
+
+    async function pasteFromClipboard() {
+      const input = document.getElementById('outline-input');
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const text = await navigator.clipboard.readText();
+          if (text && text.trim().length > 0) {
+            input.value = text;
+            handleOutlineChange();
+            showToast('Ringkasan berhasil ditempel dari clipboard!', 'success');
+            return;
+          }
         }
       } catch (e) {}
+      input.focus();
+      showToast('Silakan tekan Ctrl+V (atau Cmd+V) di dalam kotak ringkasan.', 'info');
     }
 
-    return null;
-  }
-
-  function applyTitleToThumbnail(fullTitle) {
-    fullGeneratedThumbObj = null;
-    const cleanPart = fullTitle.split('|')[0].trim().toUpperCase();
-    const words = cleanPart.split(' ');
-    if (words.length <= 3) {
-      document.getElementById('thumbLine1').value = cleanPart;
-      document.getElementById('thumbLine2').value = '';
-    } else {
-      const mid = Math.ceil(words.length / 2);
-      document.getElementById('thumbLine1').value = words.slice(0, mid).join(' ');
-      document.getElementById('thumbLine2').value = words.slice(mid).join(' ');
-    }
-    renderThumbnail();
-  }
-
-  async function generateAll() {
-    const ytUrl = document.getElementById('ytUrl').value.trim();
-    const seriesName = document.getElementById('seriesName').value.trim() || 'Beda Sudut Pandang';
-    const episodeNum = document.getElementById('episodeNum').value.trim();
-    const extraNotes = document.getElementById('extraNotes').value.trim();
-    const durValue = document.getElementById('videoDuration').value;
-    const voiceInstruction = buildVoiceDescription();
-    const durationInstruction = buildDurationInstruction();
-    const metaBox = document.getElementById('videoMetaBox');
-
-    if (!ytUrl && !extraNotes) {
-      alert('Harap masukkan Link Video YouTube atau Topik Pembahasan terlebih dahulu.');
-      return;
+    function clearOutline() {
+      const input = document.getElementById('outline-input');
+      input.value = '';
+      handleOutlineChange();
+      showToast('Kolom ringkasan dibersihkan', 'info');
     }
 
-    const btn = document.getElementById('generateBtn');
-    btn.disabled = true;
-    btn.textContent = '⏳ Memproses video & menyusun prompt...';
+    function parseOutlinePoints(rawText) {
+      const lines = rawText
+        .split('\n')
+        .map(line => line.trim())
+        .filter(line => line.length > 0);
 
-    let rawTitle = '';
-    let authorName = '';
+      const points = [];
+      let currentPoint = null;
 
-    if (ytUrl) {
-      const meta = await fetchYouTubeMetadata(ytUrl);
-      if (meta && meta.title) {
-        rawTitle = meta.title;
-        authorName = meta.author_name || '';
-        metaBox.style.display = 'block';
-        metaBox.innerHTML = `<strong>Video Terdeteksi:</strong> ${rawTitle} ${authorName ? `<em>(${authorName})</em>` : ''}`;
-      } else {
-        metaBox.style.display = 'block';
-        metaBox.innerHTML = `<strong>Info:</strong> Metadata judul tidak dapat ditarik otomatis. Prompt tetap disusun dari sumber utama.`;
-      }
-    } else {
-      metaBox.style.display = 'none';
-    }
-
-    const cleanTitle = cleanYouTubeTitle(rawTitle);
-    const epSuffix = episodeNum ? ` #${episodeNum.padStart(2, '0')}` : '';
-    const isShorts = (durValue === '60s' || durValue === '90s');
-    currentTopicEnglish = extraNotes || cleanTitle || "ancient history and mysterious questions";
-
-    const aiResult = await tryGeminiTextAnalysis(ytUrl, rawTitle, seriesName, epSuffix, voiceInstruction, durationInstruction, extraNotes);
-
-    let titles = [];
-    if (aiResult && aiResult.custom_prompt) {
-      document.getElementById('col2Output').value = aiResult.custom_prompt;
-      titles = aiResult.titles || [];
-      if (aiResult.thumb_sub) document.getElementById('thumbHeaderSub').value = aiResult.thumb_sub;
-      if (aiResult.thumb_line1) document.getElementById('thumbLine1').value = aiResult.thumb_line1;
-      if (aiResult.thumb_line2) document.getElementById('thumbLine2').value = aiResult.thumb_line2;
-      if (aiResult.ai_image_prompt) document.getElementById('aiImagePrompt').value = aiResult.ai_image_prompt;
-    } else {
-      const topicFocus = extraNotes 
-        ? `${extraNotes}${cleanTitle ? ` (referenced from "${cleanTitle}")` : ''}`
-        : (cleanTitle ? `all the key questions, historical facts, and perspectives discussed in "${cleanTitle}"` : 'all the main questions and perspectives from the provided source');
-
-      const partsCol2 = [
-        `Start with an engaging hook about the topic, then welcome viewers with "Selamat datang di ${seriesName}". Strictly avoid using generic default phrases like "eksplorasi visual".`,
-        `Focus the discussion on: ${topicFocus}.`,
-        durationInstruction,
-        `Narrate the entire video in Indonesian using ${voiceInstruction}.`,
-        `Present multiple perspectives fairly and clearly, and conclude the video by inviting viewers to share their own perspective in the comments for the next episode of "${seriesName}".`
-      ].filter(Boolean);
-
-      document.getElementById('col2Output').value = partsCol2.join(' ');
-      titles = generateTitleSuggestions(cleanTitle, extraNotes, seriesName, epSuffix, isShorts);
-      document.getElementById('thumbHeaderSub').value = 'BEDAH SUDUT PANDANG';
-      document.getElementById('aiImagePrompt').value = `Buatkan thumbnail YouTube sinematik tentang ${extraNotes || cleanTitle}, pencahayaan dramatis kontras tinggi, kualitas HD`;
-      applyTitleToThumbnail(titles[0]);
-    }
-
-    const titleList = document.getElementById('titleList');
-    titleList.innerHTML = '';
-    titles.forEach((title) => {
-      const li = document.createElement('li');
-      li.className = 'title-item';
-      
-      const span = document.createElement('span');
-      span.textContent = title;
-
-      const actionsDiv = document.createElement('div');
-      actionsDiv.className = 'title-actions';
-
-      const useThumbBtn = document.createElement('button');
-      useThumbBtn.className = 'btn btn-accent btn-sm';
-      useThumbBtn.textContent = 'Pakai di Thumbnail';
-      useThumbBtn.onclick = () => applyTitleToThumbnail(title);
-
-      const copyBtn = document.createElement('button');
-      copyBtn.className = 'btn btn-secondary btn-sm btn-copy';
-      copyBtn.textContent = 'Salin';
-      copyBtn.onclick = () => copyRawString(title, copyBtn);
-
-      actionsDiv.appendChild(useThumbBtn);
-      actionsDiv.appendChild(copyBtn);
-
-      li.appendChild(span);
-      li.appendChild(actionsDiv);
-      titleList.appendChild(li);
-    });
-
-    if (isShorts) {
-      document.getElementById('thumbAspect').value = '9:16';
-      changeCanvasAspect(false);
-    }
-    document.getElementById('thumbTopTag').value = seriesName.toUpperCase();
-    renderThumbnail();
-
-    btn.disabled = false;
-    btn.textContent = '⚡ Generate Prompt, Saran Judul & Thumbnail';
-
-    if (apiKeysStore.length > 0) {
-      generateAiThumbnailBg();
-    }
-  }
-
-  // ==========================================
-  // GEMINI IMAGE GENERATION (ROTASI MULTI-API KEY)
-  // ==========================================
-  function applyThumbPreset(presetName) {
-    fullGeneratedThumbObj = null;
-    activeThumbPreset = presetName;
-    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById('preset_' + presetName).classList.add('active');
-
-    if (presetName === 'tutorial') {
-      document.getElementById('charOffsetX').value = '-360';
-      document.getElementById('charOffsetY').value = '20';
-      document.getElementById('charScale').value = '92';
-      document.getElementById('thumbColor1').value = '#facc15';
-      document.getElementById('thumbColor2').value = '#ffffff';
-      document.getElementById('rimLightColor').value = '#38bdf8';
-      document.getElementById('thumbBgTheme').value = 'blue_tech';
-    } else if (presetName === 'bold') {
-      document.getElementById('charOffsetX').value = '330';
-      document.getElementById('charOffsetY').value = '20';
-      document.getElementById('charScale').value = '95';
-      document.getElementById('thumbColor1').value = '#ffffff';
-      document.getElementById('thumbColor2').value = '#facc15';
-      document.getElementById('rimLightColor').value = '#facc15';
-      document.getElementById('thumbBgTheme').value = 'teal_studio';
-    } else if (presetName === 'mystery') {
-      document.getElementById('charOffsetX').value = '0';
-      document.getElementById('charOffsetY').value = '30';
-      document.getElementById('charScale').value = '88';
-      document.getElementById('thumbColor1').value = '#ffffff';
-      document.getElementById('thumbColor2').value = '#facc15';
-      document.getElementById('rimLightColor').value = '#ef4444';
-      document.getElementById('thumbBgTheme').value = 'dark_mystery';
-    }
-    renderThumbnail();
-  }
-
-  function changeCanvasAspect(shouldRender = true) {
-    const canvas = document.getElementById('thumbCanvas');
-    const aspect = document.getElementById('thumbAspect').value;
-    if (aspect === '9:16') {
-      canvas.width = 1080;
-      canvas.height = 1920;
-      document.getElementById('charOffsetX').value = '0';
-    } else {
-      canvas.width = 1280;
-      canvas.height = 720;
-      applyThumbPreset(activeThumbPreset);
-      return;
-    }
-    if (shouldRender) renderThumbnail();
-  }
-
-  function loadImageAsync(src) {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => resolve(img);
-      img.onerror = reject;
-      img.src = src;
-    });
-  }
-
-  function fileToBase64(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const result = reader.result;
-        const base64 = result.split(',')[1];
-        resolve({ base64, mimeType: file.type || 'image/jpeg', dataUrl: result });
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-  }
-
-  async function handleCharacterUpload(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    const encoded = await fileToBase64(file);
-    rawCharBase64 = encoded.base64;
-    rawCharMime = encoded.mimeType;
-    rawCharImageObj = await loadImageAsync(encoded.dataUrl);
-    await reprocessCharacterMode();
-  }
-
-  async function reprocessCharacterMode() {
-    if (!rawCharImageObj) return;
-
-    const mode = document.getElementById('cutoutMode').value;
-    const status = document.getElementById('thumbStatus');
-    const hint = document.getElementById('bgRemoveHint');
-
-    if (mode === 'raw') {
-      charImageObj = rawCharImageObj;
-      renderThumbnail();
-      status.textContent = '✓ Foto referensi siap digunakan.';
-      hint.textContent = 'Foto wajah siap dikirim ke Gemini AI atau dipasang di canvas.';
-      return;
-    }
-
-    status.textContent = '⏳ Memisahkan subjek manusia dari latar belakang (MediaPipe AI)...';
-    try {
-      if (window.segmentPersonImage) {
-        const cutoutDataUrl = await window.segmentPersonImage(rawCharImageObj);
-        charImageObj = await loadImageAsync(cutoutDataUrl);
-        renderThumbnail();
-        status.textContent = '✅ Background foto berhasil dipotong!';
-      } else {
-        throw new Error('Model belum siap');
-      }
-    } catch (err) {
-      charImageObj = rawCharImageObj;
-      renderThumbnail();
-      status.textContent = '⚠️ Menampilkan foto asli.';
-    }
-  }
-
-  async function callGeminiImageWithSingleKey(apiKey, promptText, aspectRatio, includeFaceRef) {
-    const parts = [{ text: promptText }];
-    if (includeFaceRef && rawCharBase64) {
-      parts.push({
-        inlineData: {
-          mimeType: rawCharMime,
-          data: rawCharBase64
+      lines.forEach((line) => {
+        const numberedMatch = line.match(/^(\d+[\.\)]\s*|-+\s*|\*\s*)(.+)/);
+        if (numberedMatch) {
+          if (currentPoint) points.push(currentPoint);
+          const content = numberedMatch[2].trim();
+          const colonIndex = content.indexOf(':');
+          if (colonIndex > 0 && colonIndex < 38) {
+            currentPoint = {
+              title: content.slice(0, colonIndex).trim(),
+              body: content.slice(colonIndex + 1).trim()
+            };
+          } else {
+            currentPoint = {
+              title: `Poin ${points.length + 1}`,
+              body: content
+            };
+          }
+        } else if (currentPoint) {
+          currentPoint.body += ' ' + line;
+        } else {
+          const colonIndex = line.indexOf(':');
+          if (colonIndex > 0 && colonIndex < 38) {
+            points.push({
+              title: line.slice(0, colonIndex).trim(),
+              body: line.slice(colonIndex + 1).trim()
+            });
+          } else {
+            points.push({
+              title: `Poin ${points.length + 1}`,
+              body: line
+            });
+          }
         }
+      });
+
+      if (currentPoint) points.push(currentPoint);
+      return points;
+    }
+
+    function handleOutlineChange() {
+      const rawText = document.getElementById('outline-input').value;
+      hookState.parsedPoints = parseOutlinePoints(rawText);
+
+      document.getElementById('point-counter').innerHTML = `
+        <i data-lucide="list-ordered" class="w-3.5 h-3.5 text-indigo-400"></i>
+        <span>${hookState.parsedPoints.length} poin terdeteksi</span>
+      `;
+      document.getElementById('char-counter').textContent = `${rawText.length} karakter`;
+      lucide.createIcons();
+
+      generateHooksAll(false);
+    }
+
+    function renderStyleSelector() {
+      const container = document.getElementById('style-selector');
+      container.innerHTML = HOOK_STYLES.map(style => {
+        const isSelected = hookState.selectedStyle === style.id;
+        return `
+          <button
+            type="button"
+            onclick="selectHookStyle('${style.id}')"
+            class="text-left p-3.5 rounded-xl border transition-all cursor-pointer flex items-start gap-3 ${
+              isSelected
+                ? 'bg-indigo-600/15 border-indigo-500 shadow-md shadow-indigo-500/10'
+                : 'bg-studio-bg/80 border-studio-border hover:border-slate-600 hover:bg-studio-surface/60'
+            }"
+          >
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
+              isSelected ? 'bg-indigo-600 text-white' : 'bg-studio-surface text-slate-400'
+            }">
+              <i data-lucide="${style.icon}" class="w-4 h-4"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+                <span class="text-xs font-semibold ${isSelected ? 'text-white' : 'text-slate-200'}">${style.name}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full border font-medium ${style.badgeColor}">${style.badge}</span>
+              </div>
+              <p class="text-[11px] text-slate-400 leading-snug">${style.desc}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function selectHookStyle(styleId) {
+      hookState.selectedStyle = styleId;
+      hookState.selectedHookIndex = 0;
+      renderStyleSelector();
+      generateHooksAll(false);
+    }
+
+    function cleanInstructionalText(text) {
+      if (!text) return '';
+      return text
+        .replace(/^(ajukan pertanyaan mendasar mengenai|ajukan pertanyaan tentang|berikan penjelasan bahwa|jelaskan bahwa|jelaskan bagaimana|bawa penonton pada visualisasi|tunjukkan pada garis waktu bahwa|tunjukkan bahwa|ungkapkan fakta bahwa|geser garis waktu ke masa setelah-nya untuk menunjukkan bahwa|tegaskan bahwa|bahas mengenai|ceritakan tentang)\s+/i, '')
+        .replace(/\.$/, '')
+        .trim();
+    }
+
+    function extractCoreSubject(points) {
+      if (points.length === 0) return '';
+      const p1 = cleanInstructionalText(points[0].body);
+      if (p1.length > 95) {
+        return p1.slice(0, 92).replace(/\s+\S*$/, '') + '...';
+      }
+      return p1;
+    }
+
+    function buildHooksForTopic(rawText, points, styleId) {
+      const trimmed = rawText.trim();
+
+      if (!trimmed || points.length === 0) {
+        const emptyTemplates = {
+          shocking_fact: [
+            {
+              tag: 'Opsi A • Patahkan Miskonsepsi (Menunggu Materi)',
+              hookText: 'Banyak orang masih keliru memahami fakta ini. Kenyataan sejarah di baliknya justru berbanding terbalik dari yang selama ini dikira!',
+              onScreenText: 'FAKTA YANG SERING DISALAHPAHAMI!'
+            },
+            {
+              tag: 'Opsi B • Pernyataan Kontras',
+              hookText: 'Ini satu fakta penting yang jarang dibahas secara utuh—dan setelah tahu ini, cara pandang Anda akan berubah.',
+              onScreenText: 'JARANG ORANG TAHU!'
+            },
+            {
+              tag: 'Opsi C • Langsung ke Inti',
+              hookText: 'Jangan langsung percaya asumsi umum sebelum Anda melihat fakta sebenarnya di balik topik ini.',
+              onScreenText: 'CEK FAKTA SEBENARNYA 👇'
+            }
+          ],
+          historical_mystery: [
+            {
+              tag: 'Opsi A • Pancing Rasa Penasaran',
+              hookText: 'Ada satu detail tersembunyi di balik catatan ini yang sering terlewat, padahal justru menjadi kunci utamanya...',
+              onScreenText: 'DETAIL TERSEMBUNYI 🔍'
+            },
+            {
+              tag: 'Opsi B • Kilas Balik',
+              hookText: 'Bayangkan Anda melihat langsung peristiwa aslinya dari dekat—ada satu fakta mengejutkan yang akan langsung terlihat.',
+              onScreenText: 'KILAS BALIK FAKTA'
+            },
+            {
+              tag: 'Opsi C • Asal-Usul',
+              hookText: 'Tahukah Anda bagaimana kisah sebenarnya bermula sebelum berubah menjadi anggapan umum seperti sekarang?',
+              onScreenText: 'ASAL-USUL SEBENARNYA'
+            }
+          ],
+          challenge_question: [
+            {
+              tag: 'Opsi A • Tantangan Pengetahuan',
+              hookText: '90% orang sering keliru saat menjawab pertanyaan sederhana tentang topik ini. Kalau menurut Anda, bagaimana fakta sebenarnya?',
+              onScreenText: '90% ORANG KELIRU!'
+            },
+            {
+              tag: 'Opsi B • Pertanyaan Retoris',
+              hookText: 'Coba jawab jujur sebelum video ini selesai: apakah anggapan yang selama ini Anda dengar benar-benar sesuai fakta?',
+              onScreenText: 'COBA JAWAB SEKARANG 👇'
+            },
+            {
+              tag: 'Opsi C • Uji Sudut Pandang',
+              hookText: 'Pernahkah Anda bertanya-tanya mengapa banyak orang salah memahami inti persoalan ini?',
+              onScreenText: 'PERNAH TERPIKIR?'
+            }
+          ],
+          time_contrast: [
+            {
+              tag: 'Opsi A • Dulu vs Sekarang',
+              hookText: 'Cara pandang orang masa kini sering kali berbeda jauh dengan realitas garis waktu ketika peristiwa ini benar-benar terjadi.',
+              onScreenText: 'DULU VS SEKARANG'
+            },
+            {
+              tag: 'Opsi B • Pergeseran Garis Waktu',
+              hookText: 'Jika kita menggeser garis waktu ke masa aslinya, ternyata realitas yang ada belum seperti yang kita kenal hari ini.',
+              onScreenText: 'GARIS WAKTU SEJARAH'
+            },
+            {
+              tag: 'Opsi C • Perubahan Makna',
+              hookText: 'Apa yang hari ini dianggap biasa, ternyata memiliki sejarah dan konteks awal yang sama sekali berbeda.',
+              onScreenText: 'PERUBAHAN MAKNA'
+            }
+          ]
+        };
+        return emptyTemplates[styleId] || emptyTemplates.shocking_fact;
+      }
+
+      const coreSubject = extractCoreSubject(points);
+      const point2 = points[1] ? cleanInstructionalText(points[1].body) : coreSubject;
+      const point3 = points[2] ? cleanInstructionalText(points[2].body) : point2;
+      const lastPoint = points[points.length - 1] ? cleanInstructionalText(points[points.length - 1].body) : coreSubject;
+
+      const dynamicHooks = {
+        shocking_fact: [
+          {
+            tag: 'Opsi A • Patahkan Asumsi Utama (CTR Tinggi)',
+            hookText: `Banyak orang keliru berasumsi soal ${coreSubject}. Faktanya, ${point2.charAt(0).toLowerCase() + point2.slice(1)}.`,
+            onScreenText: 'BANYAK YANG KELIRU! 🤯'
+          },
+          {
+            tag: 'Opsi B • Kontras Fakta vs Anggapan',
+            hookText: `Ini fakta yang sering disalahpahami mengenai ${coreSubject}: kenyataannya, ${lastPoint.charAt(0).toLowerCase() + lastPoint.slice(1)}.`,
+            onScreenText: 'FAKTA SEBENARNYA!'
+          },
+          {
+            tag: 'Opsi C • Pernyataan Tegas di Awal',
+            hookText: `Stop salah paham! Sebelum menyimpulkan tentang ${coreSubject}, ketahui dulu fakta penting ini.`,
+            onScreenText: 'STOP SALAH PAHAM 👇'
+          }
+        ],
+        historical_mystery: [
+          {
+            tag: 'Opsi A • Pancing Rasa Penasaran',
+            hookText: `Ada satu fakta menarik di balik ${coreSubject} yang sering terlewat—terutama saat melihat bahwa ${point3.charAt(0).toLowerCase() + point3.slice(1)}.`,
+            onScreenText: 'FAKTA YANG TERLEWAT 🔍'
+          },
+          {
+            tag: 'Opsi B • Telusuri Bukti Utama',
+            hookText: `Mari kita telusuri jawaban mendasar mengenai ${coreSubject} lewat rangkaian fakta yang jarang dibahas secara utuh.`,
+            onScreenText: 'MENELUSURI FAKTA ASLI'
+          },
+          {
+            tag: 'Opsi C • Misteri di Balik Konteks',
+            hookText: `Tahukah Anda konteks sebenarnya di balik ${coreSubject}? Jawabannya ternyata mengubah cara kita memahaminya.`,
+            onScreenText: 'KONTEKS SEBENARNYA!'
+          }
+        ],
+        challenge_question: [
+          {
+            tag: 'Opsi A • Statistik Miskonsepsi',
+            hookText: `Banyak orang modern keliru saat ditanya mengenai ${coreSubject}. Menurut Anda, bagaimana fakta yang sebenarnya?`,
+            onScreenText: 'BANYAK YANG SALAH JAWAB!'
+          },
+          {
+            tag: 'Opsi B • Tantangan Langsung',
+            hookText: `Coba jawab jujur sebelum video ini selesai: apa sebenarnya fakta di balik ${coreSubject}?`,
+            onScreenText: 'COBA JAWAB DULU 👇'
+          },
+          {
+            tag: 'Opsi C • Pertanyaan Pemantik Logika',
+            hookText: `Pernahkah Anda mempertanyakan asumsi umum tentang ${coreSubject}? Simak fakta lengkapnya di sini.`,
+            onScreenText: 'PERNAH TERPIKIR?'
+          }
+        ],
+        time_contrast: [
+          {
+            tag: 'Opsi A • Dulu vs Sekarang',
+            hookText: `Pandangan orang modern tentang ${coreSubject} ternyata berbeda jauh jika kita melihat garis waktu aslinya.`,
+            onScreenText: 'DULU VS SEKARANG'
+          },
+          {
+            tag: 'Opsi B • Pergeseran Garis Waktu',
+            hookText: `Jika kita menelusuri garis waktunya dari awal, ${point2.charAt(0).toLowerCase() + point2.slice(1)}.`,
+            onScreenText: 'GARIS WAKTU SEJARAH'
+          },
+          {
+            tag: 'Opsi C • Kontras Perspektif',
+            hookText: `Hari ini banyak orang mengira demikian, padahal pada konteks awalnya ${lastPoint.charAt(0).toLowerCase() + lastPoint.slice(1)}.`,
+            onScreenText: 'KONTEKS AWAL VS KINI'
+          }
+        ]
+      };
+
+      return dynamicHooks[styleId] || dynamicHooks.shocking_fact;
+    }
+
+    function renderHooks() {
+      const container = document.getElementById('hooks-container');
+      const rawText = document.getElementById('outline-input').value;
+      const hasContent = rawText.trim().length > 0;
+      hookState.generatedHooks = buildHooksForTopic(rawText, hookState.parsedPoints, hookState.selectedStyle);
+
+      if (hookState.selectedHookIndex >= hookState.generatedHooks.length) {
+        hookState.selectedHookIndex = 0;
+      }
+
+      const emptyBanner = !hasContent
+        ? `<div class="rounded-xl bg-indigo-500/10 border border-indigo-500/25 px-3.5 py-2.5 text-xs text-indigo-200 flex items-center gap-2">
+            <i data-lucide="info" class="w-4 h-4 text-indigo-400 shrink-0"></i>
+            <span>Kolom ringkasan masih kosong. Tempel ringkasan materi Anda di panel kiri agar <em>hook</em> otomatis menyesuaikan isi poin Anda.</span>
+          </div>`
+        : '';
+
+      container.innerHTML = emptyBanner + hookState.generatedHooks.map((item, idx) => {
+        const isActive = idx === hookState.selectedHookIndex;
+        return `
+          <div
+            onclick="selectHookCard(${idx})"
+            class="group rounded-xl p-4 border transition-all cursor-pointer ${
+              isActive
+                ? 'bg-amber-500/10 border-amber-500/60 shadow-lg shadow-amber-500/5'
+                : 'bg-studio-bg border-studio-border hover:border-slate-600'
+            }"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${
+                  isActive ? 'bg-amber-500 text-slate-950' : 'bg-studio-surface text-slate-400'
+                }">
+                  ${isActive ? '✓' : idx + 1}
+                </span>
+                <span class="text-xs font-semibold ${isActive ? 'text-amber-300' : 'text-slate-300'}">${item.tag}</span>
+              </div>
+
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-studio-surface border border-studio-border text-amber-300">
+                Teks Layar: ${item.onScreenText}
+              </span>
+            </div>
+
+            <p class="text-sm sm:text-[15px] font-semibold text-white leading-relaxed">
+              "${item.hookText}"
+            </p>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function selectHookCard(index) {
+      hookState.selectedHookIndex = index;
+      renderHooks();
+      updateRefinePrompt();
+    }
+
+    function updateRefinePrompt() {
+      const ctaStyle = document.getElementById('cta-style').value;
+      const activeHook = hookState.generatedHooks[hookState.selectedHookIndex];
+      const hookSentence = activeHook ? activeHook.hookText : '';
+      const onScreenText = activeHook ? activeHook.onScreenText : '';
+      const pointCount = hookState.parsedPoints.length;
+
+      const ctaInstruction = {
+        comment: 'tutup dengan kalimat pemantik diskusi yang mengundang penonton berkomentar di kolom komentar.',
+        subscribe: 'tutup dengan ajakan singkat untuk follow atau subscribe agar tidak ketinggalan pembahasan menarik berikutnya.',
+        reflective: 'tutup dengan satu pertanyaan reflektif yang membuat penonton merenungkan kembali kesimpulan video.',
+        none: 'akhiri langsung pada poin kesimpulan akhir yang tegas dan berkesan tanpa ajakan CTA tambahan.'
+      }[ctaStyle];
+
+      const styleObj = HOOK_STYLES.find(s => s.id === hookState.selectedStyle);
+      const styleLabel = styleObj ? styleObj.name : 'Fakta Mengejutkan';
+
+      const pointScopeText = pointCount > 0
+        ? `seluruh ${pointCount} poin ringkasan ini`
+        : 'seluruh poin ringkasan ini';
+
+      const promptText = `Ubah ${pointScopeText} menjadi format video pendek vertikal (YouTube Shorts, TikTok, dan Reels) dengan ritme cepat, alur padat, dan sudut pandang "${styleLabel}". Ganti bagian pembuka (3–5 detik pertama) menjadi hook yang langsung menahan perhatian penonton dengan kalimat: "${hookSentence}" (tampilkan teks layar mencolok: "${onScreenText}"). Padatkan pembahasan pada poin-poin berikutnya menggunakan bahasa narasi yang lugas, mengalir, dan mudah dipahami tanpa bertele-tele, lalu ${ctaInstruction}`;
+
+      document.getElementById('refine-prompt-output').value = promptText;
+
+      const statusBadge = document.getElementById('prompt-status-badge');
+      statusBadge.textContent = pointCount > 0
+        ? `Tersinkron dengan ${pointCount} poin materi`
+        : 'Menunggu input ringkasan materi';
+    }
+
+    function copyRefinePrompt() {
+      const text = document.getElementById('refine-prompt-output').value;
+      copyTextToClipboard(text, 'Prompt Penyempurnaan Catatan AI berhasil disalin!');
+    }
+
+    function generateHooksAll(notify = false) {
+      renderHooks();
+      updateRefinePrompt();
+      if (notify) {
+        showToast('Hook & Prompt Penyempurnaan AI diperbarui!', 'success');
+      }
+    }
+
+    // =========================================================================
+    // TAB 3: THUMBNAIL GENERATOR LOGIC
+    // =========================================================================
+    let bgImageObj = null;
+    let fullGeneratedThumbObj = null;
+    let rawCharImageObj = null;
+    let rawCharBase64 = null;
+    let rawCharMime = 'image/jpeg';
+    let charImageObj = null;
+    let activeThumbPreset = 'tutorial';
+
+    function applyThumbPreset(presetName) {
+      fullGeneratedThumbObj = null;
+      activeThumbPreset = presetName;
+
+      ['tutorial', 'bold', 'mystery'].forEach(p => {
+        const b = document.getElementById('preset_' + p);
+        if (p === presetName) {
+          b.className = 'preset-btn px-2 py-2 rounded-lg border border-indigo-500 bg-indigo-500/20 text-[11px] font-semibold text-white cursor-pointer';
+        } else {
+          b.className = 'preset-btn px-2 py-2 rounded-lg border border-studio-border bg-studio-card text-[11px] font-semibold text-slate-300 cursor-pointer';
+        }
+      });
+
+      if (presetName === 'tutorial') {
+        document.getElementById('charOffsetX').value = '-360';
+        document.getElementById('charOffsetY').value = '20';
+        document.getElementById('charScale').value = '92';
+        document.getElementById('thumbColor1').value = '#facc15';
+        document.getElementById('thumbColor2').value = '#ffffff';
+        document.getElementById('rimLightColor').value = '#38bdf8';
+        document.getElementById('thumbBgTheme').value = 'blue_tech';
+      } else if (presetName === 'bold') {
+        document.getElementById('charOffsetX').value = '330';
+        document.getElementById('charOffsetY').value = '20';
+        document.getElementById('charScale').value = '95';
+        document.getElementById('thumbColor1').value = '#ffffff';
+        document.getElementById('thumbColor2').value = '#facc15';
+        document.getElementById('rimLightColor').value = '#facc15';
+        document.getElementById('thumbBgTheme').value = 'teal_studio';
+      } else if (presetName === 'mystery') {
+        document.getElementById('charOffsetX').value = '0';
+        document.getElementById('charOffsetY').value = '30';
+        document.getElementById('charScale').value = '88';
+        document.getElementById('thumbColor1').value = '#ffffff';
+        document.getElementById('thumbColor2').value = '#facc15';
+        document.getElementById('rimLightColor').value = '#ef4444';
+        document.getElementById('thumbBgTheme').value = 'dark_mystery';
+      }
+      renderThumbnail();
+    }
+
+    function changeCanvasAspect(shouldRender = true) {
+      const canvas = document.getElementById('thumbCanvas');
+      const aspect = document.getElementById('thumbAspect').value;
+      if (aspect === '9:16') {
+        canvas.width = 1080;
+        canvas.height = 1920;
+        document.getElementById('charOffsetX').value = '0';
+      } else {
+        canvas.width = 1280;
+        canvas.height = 720;
+        applyThumbPreset(activeThumbPreset);
+        return;
+      }
+      if (shouldRender) renderThumbnail();
+    }
+
+    function loadImageAsync(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
       });
     }
 
-    // 1. gemini-2.5-flash-image
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(apiKey)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts }],
-        generationConfig: {
-          responseModalities: ["IMAGE"],
-          imageConfig: { aspectRatio: aspectRatio }
-        }
-      })
-    });
-    const data = await res.json();
-    const imgPart = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
-    if (imgPart && imgPart.inlineData?.data) {
-      return {
-        url: `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`,
-        error: null
-      };
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = reader.result;
+          const base64 = result.split(',')[1];
+          resolve({ base64, mimeType: file.type || 'image/jpeg', dataUrl: result });
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
     }
 
-    // 2. gemini-2.0-flash-exp-image-generation
-    const res2 = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=${encodeURIComponent(apiKey)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts }],
-        generationConfig: {
-          responseModalities: ["TEXT", "IMAGE"]
-        }
-      })
-    });
-    const data2 = await res2.json();
-    const imgPart2 = data2.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
-    if (imgPart2 && imgPart2.inlineData?.data) {
-      return {
-        url: `data:${imgPart2.inlineData.mimeType || 'image/png'};base64,${imgPart2.inlineData.data}`,
-        error: null
-      };
+    async function handleCharacterUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const encoded = await fileToBase64(file);
+      rawCharBase64 = encoded.base64;
+      rawCharMime = encoded.mimeType;
+      rawCharImageObj = await loadImageAsync(encoded.dataUrl);
+      await reprocessCharacterMode();
     }
 
-    // 3. imagen-3.0-generate-002
-    const res3 = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${encodeURIComponent(apiKey)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        instances: [{ prompt: promptText }],
-        parameters: { sampleCount: 1, aspectRatio: aspectRatio }
-      })
-    });
-    const data3 = await res3.json();
-    const b64 = data3.predictions?.[0]?.bytesBase64Encoded;
-    if (b64) {
-      return { url: `data:image/png;base64,${b64}`, error: null };
-    }
+    async function reprocessCharacterMode() {
+      if (!rawCharImageObj) return;
 
-    const errMsg = data.error?.message || data2.error?.message || data3.error?.message || 'Gagal menghasilkan gambar.';
-    return { url: null, error: errMsg };
-  }
+      const mode = document.getElementById('cutoutMode').value;
+      const status = document.getElementById('thumbStatus');
+      const hint = document.getElementById('bgRemoveHint');
 
-  async function callGeminiImageGenerator(promptText, aspectRatio, includeFaceRef) {
-    const candidates = getOrderedCandidateKeys(true);
-    if (candidates.length === 0) {
-      return { url: null, error: 'Belum ada API Key. Klik tombol "Pengaturan API Key" di pojok kanan atas untuk menambahkan.' };
-    }
+      if (mode === 'raw') {
+        charImageObj = rawCharImageObj;
+        renderThumbnail();
+        status.textContent = '✓ Foto referensi siap digunakan.';
+        hint.textContent = 'Foto wajah siap dikirim ke Gemini AI atau dipasang di canvas.';
+        return;
+      }
 
-    let lastError = 'Semua API Key gagal menghasilkan gambar.';
-    for (const keyItem of candidates) {
+      status.textContent = '⏳ Memisahkan subjek manusia dari latar belakang (MediaPipe AI)...';
       try {
-        const result = await callGeminiImageWithSingleKey(keyItem.key, promptText, aspectRatio, includeFaceRef);
-        if (result.url) {
-          keyItem.status = 'ok';
-          keyItem.imageCapable = true;
-          keyItem.statusText = '✅ Aktif (Teks & Generate Gambar Siap)';
-          saveApiKeysToLocal();
-          renderApiKeyList();
-          return result;
+        if (window.segmentPersonImage) {
+          const cutoutDataUrl = await window.segmentPersonImage(rawCharImageObj);
+          charImageObj = await loadImageAsync(cutoutDataUrl);
+          renderThumbnail();
+          status.textContent = '✅ Background foto berhasil dipotong!';
         } else {
-          lastError = `[${keyItem.label}] ${result.error}`;
-          keyItem.status = 'warn';
-          keyItem.imageCapable = false;
-          keyItem.statusText = `⚠️ Gambar Gagal: ${result.error}`;
-          saveApiKeysToLocal();
-          renderApiKeyList();
+          throw new Error('Model belum siap');
         }
-      } catch (e) {
-        lastError = `[${keyItem.label}] ${e.message}`;
+      } catch (err) {
+        charImageObj = rawCharImageObj;
+        renderThumbnail();
+        status.textContent = '⚠️ Menampilkan foto asli.';
       }
     }
 
-    return { url: null, error: lastError };
-  }
-
-  async function generateAiThumbnailBg() {
-    if (apiKeysStore.length === 0) {
-      openApiModal();
-      return;
-    }
-
-    const btn = document.getElementById('btnGenThumbAi');
-    const status = document.getElementById('thumbStatus');
-    const aspect = document.getElementById('thumbAspect').value;
-    const genMode = document.getElementById('aiGenMode').value;
-    const userPrompt = document.getElementById('aiImagePrompt').value.trim();
-    const line1 = document.getElementById('thumbLine1').value.trim();
-    const line2 = document.getElementById('thumbLine2').value.trim();
-    const series = document.getElementById('seriesName').value.trim();
-
-    let finalPrompt = userPrompt || `Buatkan thumbnail YouTube sinematik tentang ${line1 || currentTopicEnglish}`;
-
-    if (genMode === 'full_thumbnail') {
-      if (rawCharBase64) {
-        finalPrompt += `. Gunakan wajah dan identitas orang pada foto referensi yang dilampirkan sebagai karakter utama di thumbnail dengan ekspresi ekspresif yang sesuai tema, pencahayaan rim-light profesional, komposisi thumbnail YouTube high-CTR.`;
-      }
-      if (line1) {
-        finalPrompt += ` Tambahkan teks judul thumbnail YouTube yang besar, tebal, kontras tinggi, dan mudah dibaca bertuliskan: "${line1}${line2 ? ' ' + line2 : ''}"${series ? ` dengan badge kecil bertuliskan "${series}"` : ''}.`;
-      }
-    } else {
-      finalPrompt += `. Buat hanya latar belakang ilustrasi sinematik tanpa teks dan tanpa orang di tengah agar bisa diisi teks dan karakter secara terpisah.`;
-    }
-
-    btn.disabled = true;
-    btn.textContent = '⏳ Gemini Menggambar...';
-    status.textContent = '✨ Mengirim permintaan gambar ke Gemini AI (otomatis rotasi API Key jika limit)...';
-
-    const result = await callGeminiImageGenerator(finalPrompt, aspect, genMode === 'full_thumbnail');
-
-    if (result.url) {
-      const img = await loadImageAsync(result.url);
-      if (genMode === 'full_thumbnail') {
-        fullGeneratedThumbObj = img;
-      } else {
-        fullGeneratedThumbObj = null;
-        bgImageObj = img;
-      }
-      renderThumbnail();
-      btn.disabled = false;
-      btn.textContent = '✨ Generate Gambar Gemini AI';
-      status.textContent = '✅ Gambar berhasil dibuat oleh Gemini AI sesuai permintaan!';
-    } else {
-      btn.disabled = false;
-      btn.textContent = '✨ Generate Gambar Gemini AI';
-      status.textContent = `❌ ${result.error}`;
-    }
-  }
-
-  function drawRoundedRect(ctx, x, y, width, height, radius) {
-    ctx.beginPath();
-    ctx.moveTo(x + radius, y);
-    ctx.lineTo(x + width - radius, y);
-    ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
-    ctx.lineTo(x + width, y + height - radius);
-    ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
-    ctx.lineTo(x + radius, y + height);
-    ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
-    ctx.lineTo(x, y + radius);
-    ctx.quadraticCurveTo(x, y, x + radius, y);
-    ctx.closePath();
-  }
-
-  function wrapCanvasText(ctx, text, maxWidth) {
-    const words = text.split(' ');
-    const lines = [];
-    let currentLine = words[0] || '';
-    for (let i = 1; i < words.length; i++) {
-      const word = words[i];
-      if (ctx.measureText(currentLine + ' ' + word).width < maxWidth) {
-        currentLine += ' ' + word;
-      } else {
-        lines.push(currentLine);
-        currentLine = word;
-      }
-    }
-    if (currentLine) lines.push(currentLine);
-    return lines;
-  }
-
-  function renderThumbnail() {
-    const canvas = document.getElementById('thumbCanvas');
-    const ctx = canvas.getContext('2d');
-    const W = canvas.width;
-    const H = canvas.height;
-    const isShorts = H > W;
-
-    ctx.clearRect(0, 0, W, H);
-
-    if (fullGeneratedThumbObj && fullGeneratedThumbObj.complete) {
-      const imgRatio = fullGeneratedThumbObj.width / fullGeneratedThumbObj.height;
-      const canvasRatio = W / H;
-      let drawW, drawH, offsetX, offsetY;
-      if (imgRatio > canvasRatio) {
-        drawH = H; drawW = H * imgRatio; offsetX = (W - drawW) / 2; offsetY = 0;
-      } else {
-        drawW = W; drawH = W / imgRatio; offsetX = 0; offsetY = (H - drawH) / 2;
-      }
-      ctx.drawImage(fullGeneratedThumbObj, offsetX, offsetY, drawW, drawH);
-      return;
-    }
-
-    const theme = document.getElementById('thumbBgTheme').value;
-    const grad = ctx.createLinearGradient(0, 0, W, H);
-    if (theme === 'blue_tech') {
-      grad.addColorStop(0, '#020617');
-      grad.addColorStop(0.5, '#1d4ed8');
-      grad.addColorStop(1, '#0f172a');
-    } else if (theme === 'teal_studio') {
-      grad.addColorStop(0, '#042f2e');
-      grad.addColorStop(0.5, '#0f766e');
-      grad.addColorStop(1, '#020617');
-    } else if (theme === 'red_dramatic') {
-      grad.addColorStop(0, '#1f0505');
-      grad.addColorStop(0.5, '#7f1d1d');
-      grad.addColorStop(1, '#09090b');
-    } else {
-      grad.addColorStop(0, '#090d16');
-      grad.addColorStop(0.5, '#1e293b');
-      grad.addColorStop(1, '#020617');
-    }
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
-
-    if (bgImageObj && bgImageObj.complete) {
-      ctx.save();
-      const imgRatio = bgImageObj.width / bgImageObj.height;
-      const canvasRatio = W / H;
-      let drawW, drawH, offsetX, offsetY;
-      if (imgRatio > canvasRatio) {
-        drawH = H; drawW = H * imgRatio; offsetX = (W - drawW) / 2; offsetY = 0;
-      } else {
-        drawW = W; drawH = W / imgRatio; offsetX = 0; offsetY = (H - drawH) / 2;
-      }
-      ctx.drawImage(bgImageObj, offsetX, offsetY, drawW, drawH);
-      ctx.restore();
-    }
-
-    if (charImageObj && charImageObj.complete) {
-      const scalePct = parseInt(document.getElementById('charScale').value, 10) / 100;
-      const offsetX = parseInt(document.getElementById('charOffsetX').value, 10);
-      const offsetY = parseInt(document.getElementById('charOffsetY').value, 10);
-      const glowColor = document.getElementById('rimLightColor').value;
-      const glowSize = parseInt(document.getElementById('rimLightSize').value, 10);
-
-      const targetH = H * scalePct;
-      const targetW = (charImageObj.width / charImageObj.height) * targetH;
-      const posX = (W - targetW) / 2 + offsetX;
-      const posY = H - targetH + offsetY;
-
-      ctx.save();
-      if (glowSize > 0) {
-        ctx.shadowColor = glowColor;
-        ctx.shadowBlur = glowSize * 1.6;
-        ctx.drawImage(charImageObj, posX, posY, targetW, targetH);
-      }
-      ctx.shadowColor = 'rgba(0,0,0,0.8)';
-      ctx.shadowBlur = 24;
-      ctx.drawImage(charImageObj, posX, posY, targetW, targetH);
-      ctx.restore();
-    }
-
-    const bottomGrad = ctx.createLinearGradient(0, H, 0, H * 0.35);
-    bottomGrad.addColorStop(0, 'rgba(2, 6, 23, 0.92)');
-    bottomGrad.addColorStop(0.55, 'rgba(2, 6, 23, 0.45)');
-    bottomGrad.addColorStop(1, 'rgba(2, 6, 23, 0)');
-    ctx.fillStyle = bottomGrad;
-    ctx.fillRect(0, 0, W, H);
-
-    const topTag = document.getElementById('thumbTopTag').value.trim();
-    if (topTag) {
-      ctx.save();
-      const tagSize = isShorts ? 32 : 24;
-      ctx.font = `800 ${tagSize}px "Segoe UI", Arial, sans-serif`;
-      const tw = ctx.measureText(topTag).width + 36;
-      const th = tagSize + 20;
-      const tx = 44;
-      const ty = isShorts ? 85 : 38;
-
-      ctx.fillStyle = '#ef4444';
-      drawRoundedRect(ctx, tx, ty, tw, th, 8);
-      ctx.fill();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(topTag, tx + 18, ty + th / 2 + 1);
-      ctx.restore();
-    }
-
-    const headerSub = document.getElementById('thumbHeaderSub').value.trim().toUpperCase();
-    if (headerSub && !isShorts && activeThumbPreset === 'tutorial') {
-      ctx.save();
-      ctx.font = '900 54px Impact, "Arial Black", sans-serif';
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'top';
-      ctx.strokeStyle = '#020617';
-      ctx.lineWidth = 12;
-      ctx.strokeText(headerSub, W - 44, 38);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(headerSub, W - 44, 38);
-      ctx.restore();
-    }
-
-    const line1 = document.getElementById('thumbLine1').value.trim().toUpperCase();
-    const line2 = document.getElementById('thumbLine2').value.trim().toUpperCase();
-    const color1 = document.getElementById('thumbColor1').value;
-    const color2 = document.getElementById('thumbColor2').value;
-
-    ctx.save();
-    ctx.lineJoin = 'round';
-    ctx.miterLimit = 2;
-
-    if (!isShorts && activeThumbPreset === 'bold') {
-      const leftX = 54;
-      const maxW = W * 0.54;
-      let curY = 140;
-
-      if (line1) {
-        ctx.font = '900 88px Impact, "Arial Black", sans-serif';
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'top';
-        const lines1 = wrapCanvasText(ctx, line1, maxW);
-        lines1.forEach(l => {
-          ctx.strokeStyle = '#020617';
-          ctx.lineWidth = 16;
-          ctx.strokeText(l, leftX, curY);
-          ctx.fillStyle = color1;
-          ctx.fillText(l, leftX, curY);
-          curY += 96;
+    async function callGeminiImageWithSingleKey(apiKey, promptText, aspectRatio, includeFaceRef) {
+      const parts = [{ text: promptText }];
+      if (includeFaceRef && rawCharBase64) {
+        parts.push({
+          inlineData: {
+            mimeType: rawCharMime,
+            data: rawCharBase64
+          }
         });
       }
 
-      if (line2) {
-        curY += 10;
-        ctx.font = '900 72px Impact, "Arial Black", sans-serif';
-        const lines2 = wrapCanvasText(ctx, line2, maxW);
-        lines2.forEach(l => {
-          const metrics = ctx.measureText(l);
-          const pad = 18;
-          ctx.fillStyle = color2;
-          drawRoundedRect(ctx, leftX - 10, curY - 6, metrics.width + pad * 2, 84, 10);
-          ctx.fill();
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: {
+            responseModalities: ["IMAGE"],
+            imageConfig: { aspectRatio: aspectRatio }
+          }
+        })
+      });
+      const data = await res.json();
+      const imgPart = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+      if (imgPart && imgPart.inlineData?.data) {
+        return {
+          url: `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`,
+          error: null
+        };
+      }
 
-          ctx.fillStyle = '#020617';
+      const res2 = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: {
+            responseModalities: ["TEXT", "IMAGE"]
+          }
+        })
+      });
+      const data2 = await res2.json();
+      const imgPart2 = data2.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+      if (imgPart2 && imgPart2.inlineData?.data) {
+        return {
+          url: `data:${imgPart2.inlineData.mimeType || 'image/png'};base64,${imgPart2.inlineData.data}`,
+          error: null
+        };
+      }
+
+      const res3 = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          instances: [{ prompt: promptText }],
+          parameters: { sampleCount: 1, aspectRatio: aspectRatio }
+        })
+      });
+      const data3 = await res3.json();
+      const b64 = data3.predictions?.[0]?.bytesBase64Encoded;
+      if (b64) {
+        return { url: `data:image/png;base64,${b64}`, error: null };
+      }
+
+      const errMsg = data.error?.message || data2.error?.message || data3.error?.message || 'Gagal menghasilkan gambar.';
+      return { url: null, error: errMsg };
+    }
+
+    async function callGeminiImageGenerator(promptText, aspectRatio, includeFaceRef) {
+      const candidates = getOrderedCandidateKeys(true);
+      if (candidates.length === 0) {
+        return { url: null, error: 'Belum ada API Key. Klik tombol "Pengaturan API Key" di pojok kanan atas untuk menambahkan.' };
+      }
+
+      let lastError = 'Semua API Key gagal menghasilkan gambar.';
+      for (const keyItem of candidates) {
+        try {
+          const result = await callGeminiImageWithSingleKey(keyItem.key, promptText, aspectRatio, includeFaceRef);
+          if (result.url) {
+            keyItem.status = 'ok';
+            keyItem.imageCapable = true;
+            keyItem.statusText = '✅ Aktif (Teks & Generate Gambar Siap)';
+            saveApiKeysToLocal();
+            renderApiKeyList();
+            return result;
+          } else {
+            lastError = `[${keyItem.label}] ${result.error}`;
+            keyItem.status = 'warn';
+            keyItem.imageCapable = false;
+            keyItem.statusText = `⚠️ Gambar Gagal: ${result.error}`;
+            saveApiKeysToLocal();
+            renderApiKeyList();
+          }
+        } catch (e) {
+          lastError = `[${keyItem.label}] ${e.message}`;
+        }
+      }
+
+      return { url: null, error: lastError };
+    }
+
+    async function generateAiThumbnailBg() {
+      if (apiKeysStore.length === 0) {
+        openApiModal();
+        showToast('Tambahkan Gemini API Key terlebih dahulu.', 'info');
+        return;
+      }
+
+      const btn = document.getElementById('btnGenThumbAi');
+      const status = document.getElementById('thumbStatus');
+      const aspect = document.getElementById('thumbAspect').value;
+      const genMode = document.getElementById('aiGenMode').value;
+      const userPrompt = document.getElementById('aiImagePrompt').value.trim();
+      const line1 = document.getElementById('thumbLine1').value.trim();
+      const line2 = document.getElementById('thumbLine2').value.trim();
+      const series = document.getElementById('seriesName').value.trim();
+
+      let finalPrompt = userPrompt || `Buatkan thumbnail YouTube sinematik tentang ${line1 || currentTopicEnglish}`;
+
+      if (genMode === 'full_thumbnail') {
+        if (rawCharBase64) {
+          finalPrompt += `. Gunakan wajah dan identitas orang pada foto referensi yang dilampirkan sebagai karakter utama di thumbnail dengan ekspresi ekspresif yang sesuai tema, pencahayaan rim-light profesional, komposisi thumbnail YouTube high-CTR.`;
+        }
+        if (line1) {
+          finalPrompt += ` Tambahkan teks judul thumbnail YouTube yang besar, tebal, kontras tinggi, dan mudah dibaca bertuliskan: "${line1}${line2 ? ' ' + line2 : ''}"${series ? ` dengan badge kecil bertuliskan "${series}"` : ''}.`;
+        }
+      } else {
+        finalPrompt += `. Buat hanya latar belakang ilustrasi sinematik tanpa teks dan tanpa orang di tengah agar bisa diisi teks dan karakter secara terpisah.`;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ Gemini Menggambar...</span>';
+      status.textContent = '✨ Mengirim permintaan gambar ke Gemini AI (otomatis rotasi API Key jika limit)...';
+
+      const result = await callGeminiImageGenerator(finalPrompt, aspect, genMode === 'full_thumbnail');
+
+      if (result.url) {
+        const img = await loadImageAsync(result.url);
+        if (genMode === 'full_thumbnail') {
+          fullGeneratedThumbObj = img;
+        } else {
+          fullGeneratedThumbObj = null;
+          bgImageObj = img;
+        }
+        renderThumbnail();
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="sparkles" class="w-4 h-4"></i><span>✨ Generate Gambar Gemini AI</span>';
+        lucide.createIcons();
+        status.textContent = '✅ Gambar berhasil dibuat oleh Gemini AI sesuai permintaan!';
+        showToast('Gambar Thumbnail Gemini AI selesai!', 'success');
+      } else {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="sparkles" class="w-4 h-4"></i><span>✨ Generate Gambar Gemini AI</span>';
+        lucide.createIcons();
+        status.textContent = `❌ ${result.error}`;
+      }
+    }
+
+    function drawRoundedRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const words = text.split(' ');
+      const lines = [];
+      let currentLine = words[0] || '';
+      for (let i = 1; i < words.length; i++) {
+        const word = words[i];
+        if (ctx.measureText(currentLine + ' ' + word).width < maxWidth) {
+          currentLine += ' ' + word;
+        } else {
+          lines.push(currentLine);
+          currentLine = word;
+        }
+      }
+      if (currentLine) lines.push(currentLine);
+      return lines;
+    }
+
+    function renderThumbnail() {
+      const canvas = document.getElementById('thumbCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const isShorts = H > W;
+
+      ctx.clearRect(0, 0, W, H);
+
+      if (fullGeneratedThumbObj && fullGeneratedThumbObj.complete) {
+        const imgRatio = fullGeneratedThumbObj.width / fullGeneratedThumbObj.height;
+        const canvasRatio = W / H;
+        let drawW, drawH, offsetX, offsetY;
+        if (imgRatio > canvasRatio) {
+          drawH = H; drawW = H * imgRatio; offsetX = (W - drawW) / 2; offsetY = 0;
+        } else {
+          drawW = W; drawH = W / imgRatio; offsetX = 0; offsetY = (H - drawH) / 2;
+        }
+        ctx.drawImage(fullGeneratedThumbObj, offsetX, offsetY, drawW, drawH);
+        return;
+      }
+
+      const theme = document.getElementById('thumbBgTheme').value;
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      if (theme === 'blue_tech') {
+        grad.addColorStop(0, '#020617');
+        grad.addColorStop(0.5, '#1d4ed8');
+        grad.addColorStop(1, '#0f172a');
+      } else if (theme === 'teal_studio') {
+        grad.addColorStop(0, '#042f2e');
+        grad.addColorStop(0.5, '#0f766e');
+        grad.addColorStop(1, '#020617');
+      } else if (theme === 'red_dramatic') {
+        grad.addColorStop(0, '#1f0505');
+        grad.addColorStop(0.5, '#7f1d1d');
+        grad.addColorStop(1, '#09090b');
+      } else {
+        grad.addColorStop(0, '#090d16');
+        grad.addColorStop(0.5, '#1e293b');
+        grad.addColorStop(1, '#020617');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      if (bgImageObj && bgImageObj.complete) {
+        ctx.save();
+        const imgRatio = bgImageObj.width / bgImageObj.height;
+        const canvasRatio = W / H;
+        let drawW, drawH, offsetX, offsetY;
+        if (imgRatio > canvasRatio) {
+          drawH = H; drawW = H * imgRatio; offsetX = (W - drawW) / 2; offsetY = 0;
+        } else {
+          drawW = W; drawH = W / imgRatio; offsetX = 0; offsetY = (H - drawH) / 2;
+        }
+        ctx.drawImage(bgImageObj, offsetX, offsetY, drawW, drawH);
+        ctx.restore();
+      }
+
+      if (charImageObj && charImageObj.complete) {
+        const scalePct = parseInt(document.getElementById('charScale').value, 10) / 100;
+        const offsetX = parseInt(document.getElementById('charOffsetX').value, 10);
+        const offsetY = parseInt(document.getElementById('charOffsetY').value, 10);
+        const glowColor = document.getElementById('rimLightColor').value;
+        const glowSize = parseInt(document.getElementById('rimLightSize').value, 10);
+
+        const targetH = H * scalePct;
+        const targetW = (charImageObj.width / charImageObj.height) * targetH;
+        const posX = (W - targetW) / 2 + offsetX;
+        const posY = H - targetH + offsetY;
+
+        ctx.save();
+        if (glowSize > 0) {
+          ctx.shadowColor = glowColor;
+          ctx.shadowBlur = glowSize * 1.6;
+          ctx.drawImage(charImageObj, posX, posY, targetW, targetH);
+        }
+        ctx.shadowColor = 'rgba(0,0,0,0.8)';
+        ctx.shadowBlur = 24;
+        ctx.drawImage(charImageObj, posX, posY, targetW, targetH);
+        ctx.restore();
+      }
+
+      const bottomGrad = ctx.createLinearGradient(0, H, 0, H * 0.35);
+      bottomGrad.addColorStop(0, 'rgba(2, 6, 23, 0.92)');
+      bottomGrad.addColorStop(0.55, 'rgba(2, 6, 23, 0.45)');
+      bottomGrad.addColorStop(1, 'rgba(2, 6, 23, 0)');
+      ctx.fillStyle = bottomGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      const topTag = document.getElementById('thumbTopTag').value.trim();
+      if (topTag) {
+        ctx.save();
+        const tagSize = isShorts ? 32 : 24;
+        ctx.font = `800 ${tagSize}px "Segoe UI", Arial, sans-serif`;
+        const tw = ctx.measureText(topTag).width + 36;
+        const th = tagSize + 20;
+        const tx = 44;
+        const ty = isShorts ? 85 : 38;
+
+        ctx.fillStyle = '#ef4444';
+        drawRoundedRect(ctx, tx, ty, tw, th, 8);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(topTag, tx + 18, ty + th / 2 + 1);
+        ctx.restore();
+      }
+
+      const headerSub = document.getElementById('thumbHeaderSub').value.trim().toUpperCase();
+      if (headerSub && !isShorts && activeThumbPreset === 'tutorial') {
+        ctx.save();
+        ctx.font = '900 54px Impact, "Arial Black", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'top';
+        ctx.strokeStyle = '#020617';
+        ctx.lineWidth = 12;
+        ctx.strokeText(headerSub, W - 44, 38);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(headerSub, W - 44, 38);
+        ctx.restore();
+      }
+
+      const line1 = document.getElementById('thumbLine1').value.trim().toUpperCase();
+      const line2 = document.getElementById('thumbLine2').value.trim().toUpperCase();
+      const color1 = document.getElementById('thumbColor1').value;
+      const color2 = document.getElementById('thumbColor2').value;
+
+      ctx.save();
+      ctx.lineJoin = 'round';
+      ctx.miterLimit = 2;
+
+      if (!isShorts && activeThumbPreset === 'bold') {
+        const leftX = 54;
+        const maxW = W * 0.54;
+        let curY = 140;
+
+        if (line1) {
+          ctx.font = '900 88px Impact, "Arial Black", sans-serif';
           ctx.textAlign = 'left';
           ctx.textBaseline = 'top';
-          ctx.fillText(l, leftX + 6, curY);
-          curY += 96;
-        });
+          const lines1 = wrapCanvasText(ctx, line1, maxW);
+          lines1.forEach(l => {
+            ctx.strokeStyle = '#020617';
+            ctx.lineWidth = 16;
+            ctx.strokeText(l, leftX, curY);
+            ctx.fillStyle = color1;
+            ctx.fillText(l, leftX, curY);
+            curY += 96;
+          });
+        }
+
+        if (line2) {
+          curY += 10;
+          ctx.font = '900 72px Impact, "Arial Black", sans-serif';
+          const lines2 = wrapCanvasText(ctx, line2, maxW);
+          lines2.forEach(l => {
+            const metrics = ctx.measureText(l);
+            const pad = 18;
+            ctx.fillStyle = color2;
+            drawRoundedRect(ctx, leftX - 10, curY - 6, metrics.width + pad * 2, 84, 10);
+            ctx.fill();
+
+            ctx.fillStyle = '#020617';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillText(l, leftX + 6, curY);
+            curY += 96;
+          });
+        }
+      } else {
+        const centerX = W / 2;
+        const maxW = W - 80;
+        const fSize1 = isShorts ? 88 : 82;
+        const fSize2 = isShorts ? 70 : 66;
+
+        let startY = isShorts ? H * 0.64 : H - 205;
+        if (!line2) startY += 40;
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+
+        if (line1) {
+          ctx.font = `900 ${fSize1}px Impact, "Arial Black", sans-serif`;
+          ctx.strokeStyle = '#020617';
+          ctx.lineWidth = 16;
+          ctx.strokeText(line1, centerX, startY, maxW);
+
+          ctx.shadowColor = 'rgba(0,0,0,0.9)';
+          ctx.shadowBlur = 18;
+          ctx.shadowOffsetY = 6;
+          ctx.fillStyle = color1;
+          ctx.fillText(line1, centerX, startY, maxW);
+        }
+
+        if (line2) {
+          const y2 = startY + fSize1 + 10;
+          ctx.font = `900 ${fSize2}px Impact, "Arial Black", sans-serif`;
+          ctx.strokeStyle = '#020617';
+          ctx.lineWidth = 14;
+          ctx.strokeText(line2, centerX, y2, maxW);
+
+          ctx.shadowColor = 'rgba(0,0,0,0.9)';
+          ctx.shadowBlur = 16;
+          ctx.shadowOffsetY = 6;
+          ctx.fillStyle = color2;
+          ctx.fillText(line2, centerX, y2, maxW);
+        }
       }
-    } else {
-      const centerX = W / 2;
-      const maxW = W - 80;
-      const fSize1 = isShorts ? 88 : 82;
-      const fSize2 = isShorts ? 70 : 66;
 
-      let startY = isShorts ? H * 0.64 : H - 205;
-      if (!line2) startY += 40;
-
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-
-      if (line1) {
-        ctx.font = `900 ${fSize1}px Impact, "Arial Black", sans-serif`;
-        ctx.strokeStyle = '#020617';
-        ctx.lineWidth = 16;
-        ctx.strokeText(line1, centerX, startY, maxW);
-
-        ctx.shadowColor = 'rgba(0,0,0,0.9)';
-        ctx.shadowBlur = 18;
-        ctx.shadowOffsetY = 6;
-        ctx.fillStyle = color1;
-        ctx.fillText(line1, centerX, startY, maxW);
-      }
-
-      if (line2) {
-        const y2 = startY + fSize1 + 10;
-        ctx.font = `900 ${fSize2}px Impact, "Arial Black", sans-serif`;
-        ctx.strokeStyle = '#020617';
-        ctx.lineWidth = 14;
-        ctx.strokeText(line2, centerX, y2, maxW);
-
-        ctx.shadowColor = 'rgba(0,0,0,0.9)';
-        ctx.shadowBlur = 16;
-        ctx.shadowOffsetY = 6;
-        ctx.fillStyle = color2;
-        ctx.fillText(line2, centerX, y2, maxW);
-      }
+      ctx.restore();
     }
 
-    ctx.restore();
-  }
+    function downloadThumbnail() {
+      const canvas = document.getElementById('thumbCanvas');
+      const rawName = document.getElementById('thumbLine1').value.trim() || 'thumbnail-youtube';
+      const safeName = rawName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-  function downloadThumbnail() {
-    const canvas = document.getElementById('thumbCanvas');
-    const rawName = document.getElementById('thumbLine1').value.trim() || 'thumbnail-youtube';
-    const safeName = rawName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const link = document.createElement('a');
+      link.download = `${safeName || 'thumbnail'}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
 
-    const link = document.createElement('a');
-    link.download = `${safeName || 'thumbnail'}.png`;
-    link.href = canvas.toDataURL('image/png');
-    link.click();
-  }
-</script>
-
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadApiKeysFromLocal();
+      applyVisualStyle();
+      renderStyleSelector();
+      document.getElementById('outline-input').value = '';
+      handleOutlineChange();
+      renderThumbnail();
+      initGoogleOAuth();
+      lucide.createIcons();
+    });
+  </script>
 </body>
 </html>
