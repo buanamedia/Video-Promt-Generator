@@ -321,11 +321,11 @@
     <div id="tab-panel-hook" class="hidden space-y-6">
       <div class="bg-studio-card border border-studio-border rounded-2xl p-4 sm:p-5 shadow-xl flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Short-Form Retention</span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Gemini API • Short-Form Retention</span>
           <h2 class="text-base sm:text-lg font-bold text-white mt-1">Short Video Hook & AI Prompt Generator</h2>
-          <p class="text-xs text-slate-400 mt-0.5">Buat hook 3–5 detik pertama & prompt penyempurnaan catatan AI secara instan</p>
+          <p class="text-xs text-slate-400 mt-0.5">Gunakan Gemini API untuk meracik hook 3–5 detik pertama, prompt penyempurnaan catatan AI & saran judul</p>
         </div>
-        <button type="button" onclick="generateHooksAll(true)"
+        <button type="button" id="btnGenHookApi" onclick="generateHooksWithGemini()"
           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold transition shadow-md shadow-indigo-600/25 cursor-pointer">
           <i data-lucide="wand-2" class="w-4 h-4"></i>
           <span>🪄 Generate Hook & Prompt</span>
@@ -355,7 +355,7 @@
             </div>
 
             <p class="text-xs text-slate-400 mb-3 leading-relaxed">
-              Tempel poin-poin ringkasan video atau catatan podcast Anda di bawah ini. Sistem otomatis mendeteksi setiap poin untuk meracik <em>hook</em> dan <em>prompt</em>.
+              Tempel poin-poin ringkasan video atau catatan podcast Anda di bawah ini, lalu klik tombol <strong>🪄 Generate Hook & Prompt</strong> untuk memproses dengan Gemini API.
             </p>
 
             <div class="relative">
@@ -390,7 +390,7 @@
 
             <div class="mt-4 pt-4 border-t border-studio-border">
               <label for="cta-style" class="block text-xs font-medium text-slate-300 mb-2">Penutup / Call-to-Action (CTA)</label>
-              <select id="cta-style" onchange="generateHooksAll(false)" class="w-full rounded-xl bg-studio-bg border border-studio-border text-xs sm:text-sm text-slate-200 px-3.5 py-2.5 outline-none focus:border-indigo-500 cursor-pointer">
+              <select id="cta-style" class="w-full rounded-xl bg-studio-bg border border-studio-border text-xs sm:text-sm text-slate-200 px-3.5 py-2.5 outline-none focus:border-indigo-500 cursor-pointer">
                 <option value="comment" selected>Pancing Diskusi Komentar</option>
                 <option value="subscribe">Ajakan Follow / Subscribe</option>
                 <option value="reflective">Pertanyaan Reflektif</option>
@@ -402,7 +402,7 @@
 
         <!-- RIGHT COLUMN: Hook Variations, Refine AI Prompt & 3 Saran Judul (7 cols on lg) -->
         <section class="lg:col-span-7 flex flex-col gap-6">
-          <!-- Step 3: Pilihan Hook 3-5 Detik Pertama -->
+          <!-- Step 3: Pilihan Hook 3-5 Detik Pertama (Hanya muncul setelah Generate) -->
           <div class="bg-studio-card border border-studio-border rounded-2xl p-5 shadow-xl">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
               <div class="flex items-center gap-2">
@@ -410,17 +410,21 @@
                 <h3 class="text-sm font-semibold text-white">Pilihan Hook 3–5 Detik Pertama</h3>
               </div>
               <span class="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 rounded-full font-medium">
-                Klik kartu untuk memilih hook
+                Hasil Gemini API
               </span>
             </div>
             <p class="text-xs text-slate-400 mb-4">
-              3 variasi <em>hook</em> berdaya klik tinggi yang diracik otomatis dari ringkasan materi dan sudut pandang pilihan Anda.
+              3 variasi <em>hook</em> berdaya klik tinggi hasil analisis Gemini API. Klik kartu untuk memilih hook yang ingin dipakai di prompt.
             </p>
 
-            <div id="hooks-container" class="flex flex-col gap-3"></div>
+            <div id="hooks-container" class="flex flex-col gap-3">
+              <div class="rounded-xl bg-studio-bg border border-studio-border px-4 py-6 text-xs sm:text-sm text-slate-400 text-center">
+                Tempel ringkasan materi di panel kiri lalu klik <strong>🪄 Generate Hook & Prompt</strong> untuk membuat 3 pilihan hook dengan Gemini API.
+              </div>
+            </div>
           </div>
 
-          <!-- Step 4: Prompt Penyempurnaan Catatan AI -->
+          <!-- Step 4: Prompt Penyempurnaan Catatan AI (Hanya muncul setelah Generate) -->
           <div class="bg-studio-card border border-emerald-500/30 rounded-2xl p-5 shadow-xl">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
               <div class="flex items-center gap-2.5">
@@ -430,13 +434,17 @@
                   <p class="text-xs text-slate-400">Salin & tempel ke kotak <em class="text-slate-300">"Tambahkan masukan untuk menyempurnakan catatan"</em></p>
                 </div>
               </div>
-              <button type="button" onclick="copyRefinePrompt()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold transition shadow-lg shadow-emerald-600/25 cursor-pointer">
+              <button type="button" id="btnCopyRefinePrompt" onclick="copyRefinePrompt()" class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold transition shadow-lg shadow-emerald-600/25 cursor-pointer">
                 <i data-lucide="copy" class="w-4 h-4"></i>
                 <span>Salin Prompt</span>
               </button>
             </div>
 
-            <div class="relative rounded-xl bg-studio-bg border border-studio-border focus-within:border-emerald-500/60 p-4 transition">
+            <div id="refine-prompt-placeholder" class="rounded-xl bg-studio-bg border border-studio-border px-4 py-6 text-xs sm:text-sm text-slate-400 text-center">
+              Prompt penyempurnaan catatan AI akan tampil setelah Anda menekan tombol <strong>🪄 Generate Hook & Prompt</strong>.
+            </div>
+
+            <div id="refine-prompt-box" class="hidden relative rounded-xl bg-studio-bg border border-studio-border focus-within:border-emerald-500/60 p-4 transition">
               <textarea
                 id="refine-prompt-output"
                 rows="7"
@@ -447,9 +455,9 @@
             <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
               <span class="inline-flex items-center gap-1.5">
                 <i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-400"></i>
-                <span>Ritme & durasi video pendek (Shorts/Reels/TikTok) dioptimalkan secara otomatis</span>
+                <span>Ritme & durasi video pendek (Shorts/Reels/TikTok) dioptimalkan oleh Gemini API</span>
               </span>
-              <span id="prompt-status-badge" class="text-slate-400">Siap digunakan</span>
+              <span id="prompt-status-badge" class="text-slate-400">Menunggu Generate</span>
             </div>
           </div>
 
@@ -466,7 +474,7 @@
             </div>
 
             <div id="hook-titles-container" class="flex flex-col gap-2.5">
-              <div class="rounded-xl bg-studio-bg border border-studio-border px-4 py-3 text-xs sm:text-sm text-slate-400 text-center">
+              <div class="rounded-xl bg-studio-bg border border-studio-border px-4 py-4 text-xs sm:text-sm text-slate-400 text-center">
                 Tempel ringkasan materi di panel kiri lalu klik <strong>🪄 Generate Hook & Prompt</strong> untuk memunculkan 3 saran judul.
               </div>
             </div>
@@ -483,7 +491,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-studio-border">
           <div>
             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/30">Gemini Image AI + Studio</span>
-            <h2 class="text-base sm:text-lg font-bold text-white mt-1">Pembuat Thumbnail YouTube HD (Sesuai Permintaan + Foto Wajah)</h2>
+            <h2 class="text-base sm:text-lg font-bold text-white mt-1">Pembuat Thumbnail YouTube</h2>
             <p class="text-xs text-slate-400 mt-0.5">Rancang gambar thumbnail berdaya klik tinggi dengan AI atau gabungkan foto wajah, cahaya tepi & teks judul HD</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
@@ -1092,7 +1100,7 @@
         if (hasImageModel) {
           item.status = 'ok';
           item.imageCapable = true;
-          item.statusText = `✅ Aktif (${GEMINI_TEXT_MODEL} & Generate Gambar Siap)`;
+          item.statusText = `✅ Aktif (${GEMINI_TEXT_MODEL} siap • Gambar butuh kuota Billing/Tier 1)`;
         } else {
           item.status = 'warn';
           item.imageCapable = false;
@@ -1459,7 +1467,7 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
     }
 
     // =========================================================================
-    // SHORT VIDEO HOOK GENERATOR LOGIC
+    // SHORT VIDEO HOOK GENERATOR LOGIC (ON-DEMAND VIA GEMINI API)
     // =========================================================================
     const HOOK_STYLES = [
       {
@@ -1500,11 +1508,24 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
       selectedStyle: 'shocking_fact',
       selectedHookIndex: 0,
       generatedHooks: [],
+      generatedTitles: [],
       parsedPoints: [],
-      hasGeneratedTitles: false
+      hasGenerated: false
     };
 
     function copyTextToClipboard(text, successMsg = 'Teks berhasil disalin!') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg, 'success');
+        }).catch(() => {
+          fallbackCopyText(text, successMsg);
+        });
+      } else {
+        fallbackCopyText(text, successMsg);
+      }
+    }
+
+    function fallbackCopyText(text, successMsg) {
       const tempTextArea = document.createElement('textarea');
       tempTextArea.value = text;
       tempTextArea.style.position = 'fixed';
@@ -1513,10 +1534,8 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
       document.body.appendChild(tempTextArea);
       tempTextArea.focus();
       tempTextArea.select();
-
       try {
-        const successful = document.execCommand('copy');
-        if (successful) {
+        if (document.execCommand('copy')) {
           showToast(successMsg, 'success');
         } else {
           showToast('Gagal menyalin teks. Silakan salin secara manual.', 'info');
@@ -1547,8 +1566,11 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
     function clearOutline() {
       const input = document.getElementById('outline-input');
       input.value = '';
-      hookState.hasGeneratedTitles = false;
+      hookState.hasGenerated = false;
+      hookState.generatedHooks = [];
+      hookState.generatedTitles = [];
       handleOutlineChange();
+      resetHookOutputsToIdle();
       showToast('Kolom ringkasan dibersihkan', 'info');
     }
 
@@ -1604,24 +1626,32 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
       const rawText = document.getElementById('outline-input').value;
       hookState.parsedPoints = parseOutlinePoints(rawText);
 
-      if (!rawText.trim()) {
-        hookState.hasGeneratedTitles = false;
-      }
-
       document.getElementById('point-counter').innerHTML = `
         <i data-lucide="list-ordered" class="w-3.5 h-3.5 text-indigo-400"></i>
         <span>${hookState.parsedPoints.length} poin terdeteksi</span>
       `;
       document.getElementById('char-counter').textContent = `${rawText.length} karakter`;
       lucide.createIcons();
+    }
 
-      renderHooks();
-      updateRefinePrompt();
-      if (hookState.hasGeneratedTitles) {
-        renderHookTitleSuggestions();
-      } else {
-        resetHookTitlePlaceholder();
-      }
+    function resetHookOutputsToIdle() {
+      document.getElementById('hooks-container').innerHTML = `
+        <div class="rounded-xl bg-studio-bg border border-studio-border px-4 py-6 text-xs sm:text-sm text-slate-400 text-center">
+          Tempel ringkasan materi di panel kiri lalu klik <strong>🪄 Generate Hook & Prompt</strong> untuk membuat 3 pilihan hook dengan Gemini API.
+        </div>
+      `;
+
+      document.getElementById('refine-prompt-placeholder').classList.remove('hidden');
+      document.getElementById('refine-prompt-box').classList.add('hidden');
+      document.getElementById('btnCopyRefinePrompt').classList.add('hidden');
+      document.getElementById('refine-prompt-output').value = '';
+      document.getElementById('prompt-status-badge').textContent = 'Menunggu Generate';
+
+      document.getElementById('hook-titles-container').innerHTML = `
+        <div class="rounded-xl bg-studio-bg border border-studio-border px-4 py-4 text-xs sm:text-sm text-slate-400 text-center">
+          Tempel ringkasan materi di panel kiri lalu klik <strong>🪄 Generate Hook & Prompt</strong> untuk memunculkan 3 saran judul.
+        </div>
+      `;
     }
 
     function renderStyleSelector() {
@@ -1660,204 +1690,13 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
       hookState.selectedStyle = styleId;
       hookState.selectedHookIndex = 0;
       renderStyleSelector();
-      renderHooks();
-      updateRefinePrompt();
-      if (hookState.hasGeneratedTitles) {
-        renderHookTitleSuggestions();
-      }
     }
 
-    function cleanInstructionalText(text) {
-      if (!text) return '';
-      return text
-        .replace(/^(ajukan pertanyaan mendasar mengenai|ajukan pertanyaan tentang|berikan penjelasan bahwa|jelaskan bahwa|jelaskan bagaimana|bawa penonton pada visualisasi|tunjukkan pada garis waktu bahwa|tunjukkan bahwa|ungkapkan fakta bahwa|geser garis waktu ke masa setelah-nya untuk menunjukkan bahwa|tegaskan bahwa|bahas mengenai|ceritakan tentang)\s+/i, '')
-        .replace(/\.$/, '')
-        .trim();
-    }
-
-    function extractCoreSubject(points) {
-      if (points.length === 0) return '';
-      const p1 = cleanInstructionalText(points[0].body);
-      if (p1.length > 95) {
-        return p1.slice(0, 92).replace(/\s+\S*$/, '') + '...';
-      }
-      return p1;
-    }
-
-    function buildHooksForTopic(rawText, points, styleId) {
-      const trimmed = rawText.trim();
-
-      if (!trimmed || points.length === 0) {
-        const emptyTemplates = {
-          shocking_fact: [
-            {
-              tag: 'Opsi A • Patahkan Miskonsepsi (Menunggu Materi)',
-              hookText: 'Banyak orang masih keliru memahami fakta ini. Kenyataan sejarah di baliknya justru berbanding terbalik dari yang selama ini dikira!',
-              onScreenText: 'FAKTA YANG SERING DISALAHPAHAMI!'
-            },
-            {
-              tag: 'Opsi B • Pernyataan Kontras',
-              hookText: 'Ini satu fakta penting yang jarang dibahas secara utuh—dan setelah tahu ini, cara pandang Anda akan berubah.',
-              onScreenText: 'JARANG ORANG TAHU!'
-            },
-            {
-              tag: 'Opsi C • Langsung ke Inti',
-              hookText: 'Jangan langsung percaya asumsi umum sebelum Anda melihat fakta sebenarnya di balik topik ini.',
-              onScreenText: 'CEK FAKTA SEBENARNYA 👇'
-            }
-          ],
-          historical_mystery: [
-            {
-              tag: 'Opsi A • Pancing Rasa Penasaran',
-              hookText: 'Ada satu detail tersembunyi di balik catatan ini yang sering terlewat, padahal justru menjadi kunci utamanya...',
-              onScreenText: 'DETAIL TERSEMBUNYI 🔍'
-            },
-            {
-              tag: 'Opsi B • Kilas Balik',
-              hookText: 'Bayangkan Anda melihat langsung peristiwa aslinya dari dekat—ada satu fakta mengejutkan yang akan langsung terlihat.',
-              onScreenText: 'KILAS BALIK FAKTA'
-            },
-            {
-              tag: 'Opsi C • Asal-Usul',
-              hookText: 'Tahukah Anda bagaimana kisah sebenarnya bermula sebelum berubah menjadi anggapan umum seperti sekarang?',
-              onScreenText: 'ASAL-USUL SEBENARNYA'
-            }
-          ],
-          challenge_question: [
-            {
-              tag: 'Opsi A • Tantangan Pengetahuan',
-              hookText: '90% orang sering keliru saat menjawab pertanyaan sederhana tentang topik ini. Kalau menurut Anda, bagaimana fakta sebenarnya?',
-              onScreenText: '90% ORANG KELIRU!'
-            },
-            {
-              tag: 'Opsi B • Pertanyaan Retoris',
-              hookText: 'Coba jawab jujur sebelum video ini selesai: apakah anggapan yang selama ini Anda dengar benar-benar sesuai fakta?',
-              onScreenText: 'COBA JAWAB SEKARANG 👇'
-            },
-            {
-              tag: 'Opsi C • Uji Sudut Pandang',
-              hookText: 'Pernahkah Anda bertanya-tanya mengapa banyak orang salah memahami inti persoalan ini?',
-              onScreenText: 'PERNAH TERPIKIR?'
-            }
-          ],
-          time_contrast: [
-            {
-              tag: 'Opsi A • Dulu vs Sekarang',
-              hookText: 'Cara pandang orang masa kini sering kali berbeda jauh dengan realitas garis waktu ketika peristiwa ini benar-benar terjadi.',
-              onScreenText: 'DULU VS SEKARANG'
-            },
-            {
-              tag: 'Opsi B • Pergeseran Garis Waktu',
-              hookText: 'Jika kita menggeser garis waktu ke masa aslinya, ternyata realitas yang ada belum seperti yang kita kenal hari ini.',
-              onScreenText: 'GARIS WAKTU SEJARAH'
-            },
-            {
-              tag: 'Opsi C • Perubahan Makna',
-              hookText: 'Apa yang hari ini dianggap biasa, ternyata memiliki sejarah dan konteks awal yang sama sekali berbeda.',
-              onScreenText: 'PERUBAHAN MAKNA'
-            }
-          ]
-        };
-        return emptyTemplates[styleId] || emptyTemplates.shocking_fact;
-      }
-
-      const coreSubject = extractCoreSubject(points);
-      const point2 = points[1] ? cleanInstructionalText(points[1].body) : coreSubject;
-      const point3 = points[2] ? cleanInstructionalText(points[2].body) : point2;
-      const lastPoint = points[points.length - 1] ? cleanInstructionalText(points[points.length - 1].body) : coreSubject;
-
-      const dynamicHooks = {
-        shocking_fact: [
-          {
-            tag: 'Opsi A • Patahkan Asumsi Utama (CTR Tinggi)',
-            hookText: `Banyak orang keliru berasumsi soal ${coreSubject}. Faktanya, ${point2.charAt(0).toLowerCase() + point2.slice(1)}.`,
-            onScreenText: 'BANYAK YANG KELIRU! 🤯'
-          },
-          {
-            tag: 'Opsi B • Kontras Fakta vs Anggapan',
-            hookText: `Ini fakta yang sering disalahpahami mengenai ${coreSubject}: kenyataannya, ${lastPoint.charAt(0).toLowerCase() + lastPoint.slice(1)}.`,
-            onScreenText: 'FAKTA SEBENARNYA!'
-          },
-          {
-            tag: 'Opsi C • Pernyataan Tegas di Awal',
-            hookText: `Stop salah paham! Sebelum menyimpulkan tentang ${coreSubject}, ketahui dulu fakta penting ini.`,
-            onScreenText: 'STOP SALAH PAHAM 👇'
-          }
-        ],
-        historical_mystery: [
-          {
-            tag: 'Opsi A • Pancing Rasa Penasaran',
-            hookText: `Ada satu fakta menarik di balik ${coreSubject} yang sering terlewat—terutama saat melihat bahwa ${point3.charAt(0).toLowerCase() + point3.slice(1)}.`,
-            onScreenText: 'FAKTA YANG TERLEWAT 🔍'
-          },
-          {
-            tag: 'Opsi B • Telusuri Bukti Utama',
-            hookText: `Mari kita telusuri jawaban mendasar mengenai ${coreSubject} lewat rangkaian fakta yang jarang dibahas secara utuh.`,
-            onScreenText: 'MENELUSURI FAKTA ASLI'
-          },
-          {
-            tag: 'Opsi C • Misteri di Balik Konteks',
-            hookText: `Tahukah Anda konteks sebenarnya di balik ${coreSubject}? Jawabannya ternyata mengubah cara kita memahaminya.`,
-            onScreenText: 'KONTEKS SEBENARNYA!'
-          }
-        ],
-        challenge_question: [
-          {
-            tag: 'Opsi A • Statistik Miskonsepsi',
-            hookText: `Banyak orang modern keliru saat ditanya mengenai ${coreSubject}. Menurut Anda, bagaimana fakta yang sebenarnya?`,
-            onScreenText: 'BANYAK YANG SALAH JAWAB!'
-          },
-          {
-            tag: 'Opsi B • Tantangan Langsung',
-            hookText: `Coba jawab jujur sebelum video ini selesai: apa sebenarnya fakta di balik ${coreSubject}?`,
-            onScreenText: 'COBA JAWAB DULU 👇'
-          },
-          {
-            tag: 'Opsi C • Pertanyaan Pemantik Logika',
-            hookText: `Pernahkah Anda mempertanyakan asumsi umum tentang ${coreSubject}? Simak fakta lengkapnya di sini.`,
-            onScreenText: 'PERNAH TERPIKIR?'
-          }
-        ],
-        time_contrast: [
-          {
-            tag: 'Opsi A • Dulu vs Sekarang',
-            hookText: `Pandangan orang modern tentang ${coreSubject} ternyata berbeda jauh jika kita melihat garis waktu aslinya.`,
-            onScreenText: 'DULU VS SEKARANG'
-          },
-          {
-            tag: 'Opsi B • Pergeseran Garis Waktu',
-            hookText: `Jika kita menelusuri garis waktunya dari awal, ${point2.charAt(0).toLowerCase() + point2.slice(1)}.`,
-            onScreenText: 'GARIS WAKTU SEJARAH'
-          },
-          {
-            tag: 'Opsi C • Kontras Perspektif',
-            hookText: `Hari ini banyak orang mengira demikian, padahal pada konteks awalnya ${lastPoint.charAt(0).toLowerCase() + lastPoint.slice(1)}.`,
-            onScreenText: 'KONTEKS AWAL VS KINI'
-          }
-        ]
-      };
-
-      return dynamicHooks[styleId] || dynamicHooks.shocking_fact;
-    }
-
-    function renderHooks() {
+    function renderGeneratedHooks() {
       const container = document.getElementById('hooks-container');
-      const rawText = document.getElementById('outline-input').value;
-      const hasContent = rawText.trim().length > 0;
-      hookState.generatedHooks = buildHooksForTopic(rawText, hookState.parsedPoints, hookState.selectedStyle);
+      if (!hookState.hasGenerated || hookState.generatedHooks.length === 0) return;
 
-      if (hookState.selectedHookIndex >= hookState.generatedHooks.length) {
-        hookState.selectedHookIndex = 0;
-      }
-
-      const emptyBanner = !hasContent
-        ? `<div class="rounded-xl bg-indigo-500/10 border border-indigo-500/25 px-3.5 py-2.5 text-xs text-indigo-200 flex items-center gap-2">
-            <i data-lucide="info" class="w-4 h-4 text-indigo-400 shrink-0"></i>
-            <span>Kolom ringkasan masih kosong. Tempel ringkasan materi Anda di panel kiri agar <em>hook</em> otomatis menyesuaikan isi poin Anda.</span>
-          </div>`
-        : '';
-
-      container.innerHTML = emptyBanner + hookState.generatedHooks.map((item, idx) => {
+      container.innerHTML = hookState.generatedHooks.map((item, idx) => {
         const isActive = idx === hookState.selectedHookIndex;
         return `
           <div
@@ -1875,34 +1714,31 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
                 }">
                   ${isActive ? '✓' : idx + 1}
                 </span>
-                <span class="text-xs font-semibold ${isActive ? 'text-amber-300' : 'text-slate-300'}">${item.tag}</span>
+                <span class="text-xs font-semibold ${isActive ? 'text-amber-300' : 'text-slate-300'}">${escapeHtml(item.tag)}</span>
               </div>
 
               <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-studio-surface border border-studio-border text-amber-300">
-                Teks Layar: ${item.onScreenText}
+                Teks Layar: ${escapeHtml(item.onScreenText)}
               </span>
             </div>
 
             <p class="text-sm sm:text-[15px] font-semibold text-white leading-relaxed">
-              "${item.hookText}"
+              "${escapeHtml(item.hookText)}"
             </p>
           </div>
         `;
       }).join('');
-
-      lucide.createIcons();
     }
 
     function selectHookCard(index) {
       hookState.selectedHookIndex = index;
-      renderHooks();
-      updateRefinePrompt();
-      if (hookState.hasGeneratedTitles) {
-        renderHookTitleSuggestions();
-      }
+      renderGeneratedHooks();
+      buildRefinePromptFromSelectedHook();
     }
 
-    function updateRefinePrompt() {
+    function buildRefinePromptFromSelectedHook() {
+      if (!hookState.hasGenerated || hookState.generatedHooks.length === 0) return;
+
       const ctaStyle = document.getElementById('cta-style').value;
       const activeHook = hookState.generatedHooks[hookState.selectedHookIndex];
       const hookSentence = activeHook ? activeHook.hookText : '';
@@ -1925,63 +1761,19 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
 
       const promptText = `Ubah ${pointScopeText} menjadi format video pendek vertikal (YouTube Shorts, TikTok, dan Reels) dengan ritme cepat, alur padat, dan sudut pandang "${styleLabel}". Ganti bagian pembuka (3–5 detik pertama) menjadi hook yang langsung menahan perhatian penonton dengan kalimat: "${hookSentence}" (tampilkan teks layar mencolok: "${onScreenText}"). Padatkan pembahasan pada poin-poin berikutnya menggunakan bahasa narasi yang lugas, mengalir, dan mudah dipahami tanpa bertele-tele, lalu ${ctaInstruction}`;
 
+      document.getElementById('refine-prompt-placeholder').classList.add('hidden');
+      document.getElementById('refine-prompt-box').classList.remove('hidden');
+      document.getElementById('btnCopyRefinePrompt').classList.remove('hidden');
       document.getElementById('refine-prompt-output').value = promptText;
 
-      const statusBadge = document.getElementById('prompt-status-badge');
-      statusBadge.textContent = pointCount > 0
-        ? `Tersinkron dengan ${pointCount} poin materi`
-        : 'Menunggu input ringkasan materi';
+      document.getElementById('prompt-status-badge').textContent = `✓ Dibuat via Gemini API (${pointCount} poin materi)`;
     }
 
-    function resetHookTitlePlaceholder() {
+    function renderGeneratedHookTitles() {
       const container = document.getElementById('hook-titles-container');
-      if (!container) return;
-      container.innerHTML = `
-        <div class="rounded-xl bg-studio-bg border border-studio-border px-4 py-3 text-xs sm:text-sm text-slate-400 text-center">
-          Tempel ringkasan materi di panel kiri lalu klik <strong>🪄 Generate Hook & Prompt</strong> untuk memunculkan 3 saran judul.
-        </div>
-      `;
-    }
+      if (!hookState.hasGenerated || hookState.generatedTitles.length === 0) return;
 
-    function renderHookTitleSuggestions() {
-      const container = document.getElementById('hook-titles-container');
-      if (!container) return;
-
-      const seriesName = document.getElementById('seriesName')?.value.trim() || 'Beda Sudut Pandang';
-      const points = hookState.parsedPoints;
-      const coreSubject = extractCoreSubject(points);
-      const cleanSubject = coreSubject
-        ? toTitleCase(coreSubject.replace(/\.+$/, ''))
-        : 'Fakta Tersembunyi yang Jarang Dibahas';
-
-      let titles = [];
-      if (hookState.selectedStyle === 'historical_mystery') {
-        titles = [
-          `Misteri di Balik ${cleanSubject} yang Jarang Terungkap! | ${seriesName} #Shorts`,
-          `Fakta Tersembunyi Soal ${cleanSubject} — Ternyata Begini Aslinya! #Shorts`,
-          `Detail Penting Tentang ${cleanSubject} yang Sering Terlewat #Shorts`
-        ];
-      } else if (hookState.selectedStyle === 'challenge_question') {
-        titles = [
-          `90% Orang Keliru Soal ${cleanSubject}! Cek Faktanya di Sini #Shorts`,
-          `Benarkah Asumsi Umum Tentang ${cleanSubject}? Ini Penjelasannya #Shorts`,
-          `Pertanyaan Kritis: Bagaimana Fakta Sebenarnya Soal ${cleanSubject}? #Shorts`
-        ];
-      } else if (hookState.selectedStyle === 'time_contrast') {
-        titles = [
-          `Dulu vs Sekarang: Realitas Sebenarnya di Balik ${cleanSubject} #Shorts`,
-          `Garis Waktu Asli ${cleanSubject} yang Berbeda dari Anggapan Modern #Shorts`,
-          `Mengapa Cara Pandang Kita Soal ${cleanSubject} Bisa Keliru? #Shorts`
-        ];
-      } else {
-        titles = [
-          `Banyak yang Keliru! Fakta Sebenarnya Soal ${cleanSubject} #Shorts`,
-          `Stop Salah Paham! Ternyata Begini Penjelasan ${cleanSubject} | ${seriesName} #Shorts`,
-          `Fakta Mengejutkan di Balik ${cleanSubject} yang Jarang Diketahui #Shorts`
-        ];
-      }
-
-      container.innerHTML = titles.map((title, idx) => `
+      container.innerHTML = hookState.generatedTitles.map((title, idx) => `
         <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-studio-bg border border-studio-border px-4 py-3 text-xs sm:text-sm text-slate-100">
           <div class="flex items-start gap-2.5 flex-1 min-w-[200px]">
             <span class="w-5 h-5 rounded-md bg-indigo-500/15 text-indigo-300 flex items-center justify-center text-[11px] font-bold shrink-0 mt-0.5">${idx + 1}</span>
@@ -2003,21 +1795,120 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
 
     function copyRefinePrompt() {
       const text = document.getElementById('refine-prompt-output').value;
+      if (!text.trim()) return;
       copyTextToClipboard(text, 'Prompt Penyempurnaan Catatan AI berhasil disalin!');
     }
 
-    function generateHooksAll(notify = false) {
+    async function generateHooksWithGemini() {
       const rawText = document.getElementById('outline-input').value.trim();
       if (!rawText) {
         showToast('Harap tempel ringkasan materi terlebih dahulu sebelum melakukan Generate.', 'info');
         return;
       }
-      hookState.hasGeneratedTitles = true;
-      renderHooks();
-      updateRefinePrompt();
-      renderHookTitleSuggestions();
-      if (notify) {
-        showToast('Hook, Prompt & 3 Saran Judul berhasil dibuat!', 'success');
+
+      const candidateKeys = getOrderedCandidateKeys(false);
+      if (candidateKeys.length === 0) {
+        openApiModal();
+        showToast('Tambahkan Gemini API Key terlebih dahulu untuk menggunakan fitur ini.', 'info');
+        return;
+      }
+
+      const btn = document.getElementById('btnGenHookApi');
+      const styleObj = HOOK_STYLES.find(s => s.id === hookState.selectedStyle);
+      const styleLabel = styleObj ? styleObj.name : 'Fakta Mengejutkan / Miskonsepsi';
+      const seriesName = document.getElementById('seriesName')?.value.trim() || 'Beda Sudut Pandang';
+
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ Gemini Meracik Hook & Judul...</span>';
+
+      document.getElementById('hooks-container').innerHTML = `
+        <div class="rounded-xl bg-indigo-500/10 border border-indigo-500/30 px-4 py-6 text-xs sm:text-sm text-indigo-200 text-center">
+          ⏳ Menghubungi Gemini API (${GEMINI_TEXT_MODEL}) untuk menganalisis ringkasan materi...
+        </div>
+      `;
+
+      const prompt = `Anda adalah penulis skrip video pendek (YouTube Shorts, TikTok, Reels) profesional berbahasa Indonesia untuk seri "${seriesName}".
+Analisis ringkasan materi berikut dengan pendekatan psikologis "${styleLabel}":
+
+"""
+${rawText}
+"""
+
+Kembalikan HANYA JSON murni dengan struktur persis berikut:
+{
+  "hooks": [
+    {
+      "tag": "Opsi A • [Label Pendekatan Singkat]",
+      "hookText": "Kalimat pembuka 3-5 detik pertama yang sangat kuat, natural, bahasa Indonesia lisan yang memancing rasa penasaran tanpa clickbait kosong",
+      "onScreenText": "TEKS LAYAR SINGKAT 3-5 KATA KAPITAL"
+    },
+    {
+      "tag": "Opsi B • [Label Pendekatan Singkat]",
+      "hookText": "Variasi hook kedua dengan sudut pandang berbeda dari materi di atas",
+      "onScreenText": "TEKS LAYAR SINGKAT 3-5 KATA KAPITAL"
+    },
+    {
+      "tag": "Opsi C • [Label Pendekatan Singkat]",
+      "hookText": "Variasi hook ketiga yang langsung menohok inti persoalan materi",
+      "onScreenText": "TEKS LAYAR SINGKAT 3-5 KATA KAPITAL"
+    }
+  ],
+  "titles": [
+    "Judul Shorts 1 yang click-worthy bahasa Indonesia #Shorts",
+    "Judul Shorts 2 yang click-worthy bahasa Indonesia #Shorts",
+    "Judul Shorts 3 yang click-worthy bahasa Indonesia #Shorts"
+  ]
+}`;
+
+      let parsedResponse = null;
+      let lastError = 'Gagal menghubungi Gemini API.';
+
+      for (const keyItem of candidateKeys) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TEXT_MODEL}:generateContent?key=${encodeURIComponent(keyItem.key)}`;
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: "application/json", temperature: 0.75 }
+            })
+          });
+          const data = await res.json();
+          if (data.candidates && data.candidates[0]?.content?.parts?.[0]?.text) {
+            parsedResponse = JSON.parse(data.candidates[0].content.parts[0].text);
+            if (keyItem.status === 'untested') {
+              keyItem.status = 'ok';
+              keyItem.statusText = `✅ Aktif (${GEMINI_TEXT_MODEL} Terverifikasi)`;
+              await saveApiKeysToLocal();
+              renderApiKeyList();
+            }
+            break;
+          } else if (data.error) {
+            lastError = data.error.message;
+          }
+        } catch (err) {
+          lastError = err.message;
+        }
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = '<i data-lucide="wand-2" class="w-4 h-4"></i><span>🪄 Generate Hook & Prompt</span>';
+      lucide.createIcons();
+
+      if (parsedResponse && Array.isArray(parsedResponse.hooks) && parsedResponse.hooks.length > 0) {
+        hookState.hasGenerated = true;
+        hookState.selectedHookIndex = 0;
+        hookState.generatedHooks = parsedResponse.hooks;
+        hookState.generatedTitles = Array.isArray(parsedResponse.titles) ? parsedResponse.titles : [];
+
+        renderGeneratedHooks();
+        buildRefinePromptFromSelectedHook();
+        renderGeneratedHookTitles();
+        showToast('Hook, Prompt & 3 Saran Judul berhasil dibuat oleh Gemini AI!', 'success');
+      } else {
+        resetHookOutputsToIdle();
+        showToast(`Gagal generate: ${lastError}`, 'info');
       }
     }
 
@@ -2155,6 +2046,18 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
       }
     }
 
+    async function getAvailableImageModelsForKey(apiKey) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        const data = await res.json();
+        const models = (data.models || []).map(m => (m.name || '').replace('models/', ''));
+        const imageModels = models.filter(n => n.includes('image') || n.includes('imagen'));
+        return imageModels;
+      } catch (e) {
+        return [];
+      }
+    }
+
     async function callGeminiImageWithSingleKey(apiKey, promptText, aspectRatio, includeFaceRef) {
       const parts = [{ text: promptText }];
       if (includeFaceRef && rawCharBase64) {
@@ -2166,61 +2069,87 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
         });
       }
 
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts }],
-          generationConfig: {
-            responseModalities: ["IMAGE"],
-            imageConfig: { aspectRatio: aspectRatio }
+      const availableModels = await getAvailableImageModelsForKey(apiKey);
+      const preferredOrder = [
+        'gemini-2.0-flash-exp-image-generation',
+        'gemini-2.0-flash-preview-image-generation',
+        'gemini-2.5-flash-image',
+        'gemini-2.5-flash-preview-image'
+      ];
+
+      const geminiImageCandidates = [
+        ...preferredOrder.filter(m => availableModels.length === 0 || availableModels.includes(m)),
+        ...availableModels.filter(m => m.includes('gemini') && m.includes('image') && !preferredOrder.includes(m))
+      ];
+
+      let lastErr = '';
+
+      for (const modelName of geminiImageCandidates) {
+        try {
+          const bodyPayload = {
+            contents: [{ parts }],
+            generationConfig: {
+              responseModalities: ["TEXT", "IMAGE"]
+            }
+          };
+
+          if (modelName.startsWith('gemini-2.5')) {
+            bodyPayload.generationConfig = {
+              responseModalities: ["IMAGE"],
+              imageConfig: { aspectRatio: aspectRatio }
+            };
           }
-        })
-      });
-      const data = await res.json();
-      const imgPart = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
-      if (imgPart && imgPart.inlineData?.data) {
-        return {
-          url: `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`,
-          error: null
-        };
-      }
 
-      const res2 = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts }],
-          generationConfig: {
-            responseModalities: ["TEXT", "IMAGE"]
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(bodyPayload)
+          });
+          const data = await res.json();
+          const imgPart = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+          if (imgPart && imgPart.inlineData?.data) {
+            return {
+              url: `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`,
+              error: null
+            };
           }
-        })
-      });
-      const data2 = await res2.json();
-      const imgPart2 = data2.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
-      if (imgPart2 && imgPart2.inlineData?.data) {
-        return {
-          url: `data:${imgPart2.inlineData.mimeType || 'image/png'};base64,${imgPart2.inlineData.data}`,
-          error: null
-        };
+          if (data.error?.message) {
+            lastErr = data.error.message;
+          }
+        } catch (e) {
+          lastErr = e.message;
+        }
       }
 
-      const res3 = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${encodeURIComponent(apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          instances: [{ prompt: promptText }],
-          parameters: { sampleCount: 1, aspectRatio: aspectRatio }
-        })
-      });
-      const data3 = await res3.json();
-      const b64 = data3.predictions?.[0]?.bytesBase64Encoded;
-      if (b64) {
-        return { url: `data:image/png;base64,${b64}`, error: null };
+      const imagenModels = availableModels.filter(m => m.includes('imagen'));
+      const imagenTarget = imagenModels[0] || 'imagen-3.0-generate-002';
+      try {
+        const res3 = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${imagenTarget}:predict?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            instances: [{ prompt: promptText }],
+            parameters: { sampleCount: 1, aspectRatio: aspectRatio }
+          })
+        });
+        const data3 = await res3.json();
+        const b64 = data3.predictions?.[0]?.bytesBase64Encoded;
+        if (b64) {
+          return { url: `data:image/png;base64,${b64}`, error: null };
+        }
+        if (data3.error?.message) {
+          lastErr = data3.error.message;
+        }
+      } catch (e) {
+        lastErr = e.message;
       }
 
-      const errMsg = data.error?.message || data2.error?.message || data3.error?.message || 'Gagal menghasilkan gambar.';
-      return { url: null, error: errMsg };
+      const isFreeTierZero = lastErr.includes('limit: 0') || lastErr.includes('free_tier');
+      const friendlyError = isFreeTierZero
+        ? 'Kuota Generate Gambar (limit: 0) pada API Key Free Tier ini tidak tersedia dari Google AI Studio. Aktifkan Billing / Pay-as-you-go di Google AI Studio untuk generate gambar AI, atau gunakan Canvas Studio di bawah secara gratis tanpa API.'
+        : (lastErr || 'Gagal menghasilkan gambar.');
+
+      return { url: null, error: friendlyError };
     }
 
     async function callGeminiImageGenerator(promptText, aspectRatio, includeFaceRef) {
@@ -2242,11 +2171,6 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
             return result;
           } else {
             lastError = `[${keyItem.label}] ${result.error}`;
-            keyItem.status = 'warn';
-            keyItem.imageCapable = false;
-            keyItem.statusText = `⚠️ Gambar Gagal: ${result.error}`;
-            await saveApiKeysToLocal();
-            renderApiKeyList();
           }
         } catch (e) {
           lastError = `[${keyItem.label}] ${e.message}`;
@@ -2578,6 +2502,7 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
       renderStyleSelector();
       document.getElementById('outline-input').value = '';
       handleOutlineChange();
+      resetHookOutputsToIdle();
       renderThumbnail();
       lucide.createIcons();
     });
