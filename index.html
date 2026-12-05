@@ -460,7 +460,7 @@
             </div>
           </div>
 
-          <!-- Step 5: 3 Saran Judul Video Pendek -->
+          <!-- Step 5: 3 Saran Judul Video Pendek (Muncul setelah Generate) -->
           <div class="bg-studio-card border border-indigo-500/30 rounded-2xl p-5 shadow-xl">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div class="flex items-center gap-2.5">
@@ -472,7 +472,11 @@
               </div>
             </div>
 
-            <div id="hook-titles-container" class="flex flex-col gap-2.5"></div>
+            <div id="hook-titles-container" class="flex flex-col gap-2.5">
+              <div class="rounded-xl bg-studio-bg border border-studio-border px-4 py-3 text-xs sm:text-sm text-slate-400 text-center">
+                Tempel ringkasan materi di panel kiri lalu klik <strong>🪄 Generate Hook & Prompt</strong> untuk memunculkan 3 saran judul.
+              </div>
+            </div>
           </div>
         </section>
       </div>
@@ -654,7 +658,7 @@
     <div role="dialog" aria-modal="true" aria-labelledby="apiModalTitle" class="bg-studio-card border border-studio-border rounded-2xl w-full max-w-3xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-studio-border bg-studio-surface">
         <div>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Penyimpanan Lokal Browser</span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Penyimpanan Permanen Browser (LocalStorage + IndexedDB)</span>
           <h2 id="apiModalTitle" class="text-base font-bold text-white mt-1">Pengaturan & Cek Koneksi Multi-API Key Gemini</h2>
         </div>
         <div class="flex items-center gap-2">
@@ -686,7 +690,7 @@
             </div>
           </div>
         </div>
-        <p class="text-xs text-slate-400">Semua API Key tersimpan otomatis di browser Anda (<code>localStorage</code>). Saat melakukan generate, aplikasi memakai key aktif dan berpindah ke key berikutnya jika terkena limit kuota.</p>
+        <p class="text-xs text-slate-400">Semua API Key disimpan secara permanen di penyimpanan lokal browser (<code>localStorage</code> & cadangan <code>IndexedDB</code>) sehingga tidak hilang saat halaman ditutup atau di-refresh, dan hanya akan terhapus jika Anda menekan tombol <strong>Hapus</strong> di modal ini.</p>
 
         <ul id="apiKeyList" class="space-y-2.5"></ul>
       </div>
@@ -705,16 +709,68 @@
 
   <script>
     // =========================================================================
-    // GLOBAL CONFIG & STORAGE
+    // GLOBAL CONFIG & PERSISTENT BROWSER STORAGE (LocalStorage + IndexedDB)
     // =========================================================================
     const GOOGLE_CLIENT_ID = "423132568683-j5nhd11sh0ldodt9c3h1u25nu60t4uu6.apps.googleusercontent.com";
     const GEMINI_OAUTH_SCOPE = "https://www.googleapis.com/auth/generative-language.retriever https://www.googleapis.com/auth/userinfo.email";
     const STORAGE_KEYS_LIST = "bm_gemini_multi_api_keys_v1";
+    const IDB_NAME = "bm_video_studio_vault_db";
+    const IDB_STORE = "api_keys_store";
+    const IDB_RECORD_KEY = "gemini_keys";
 
     let tokenClient = null;
     let googleAccessToken = null;
     let googleTokenExpiry = 0;
     let apiKeysStore = [];
+
+    function openVaultDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('IndexedDB tidak didukung'));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function writeToIndexedDB(data) {
+      try {
+        const db = await openVaultDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(data, IDB_RECORD_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {}
+    }
+
+    async function readFromIndexedDB() {
+      try {
+        const db = await openVaultDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(IDB_RECORD_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function requestPersistentStorage() {
+      try {
+        if (navigator.storage && navigator.storage.persist) {
+          await navigator.storage.persist();
+        }
+      } catch (e) {}
+    }
 
     // =========================================================================
     // 3 TABS NAVIGATION
@@ -774,7 +830,7 @@
     }
 
     // =========================================================================
-    // MODAL POP-UP MULTI-API KEY CONTROLS
+    // MODAL POP-UP MULTI-API KEY CONTROLS (PERSISTENT)
     // =========================================================================
     function openApiModal() {
       const overlay = document.getElementById('apiModalOverlay');
@@ -798,15 +854,35 @@
       if (e.key === 'Escape') closeApiModal();
     });
 
-    function loadApiKeysFromLocal() {
+    async function loadApiKeysFromLocal() {
+      await requestPersistentStorage();
+      let loaded = null;
+
       try {
         const raw = localStorage.getItem(STORAGE_KEYS_LIST);
         if (raw) {
-          apiKeysStore = JSON.parse(raw);
-        } else {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            loaded = parsed;
+          }
+        }
+      } catch (e) {}
+
+      if (!loaded) {
+        const idbBackup = await readFromIndexedDB();
+        if (Array.isArray(idbBackup) && idbBackup.length > 0) {
+          loaded = idbBackup;
+          try {
+            localStorage.setItem(STORAGE_KEYS_LIST, JSON.stringify(loaded));
+          } catch (e) {}
+        }
+      }
+
+      if (!loaded) {
+        try {
           const legacyKey = localStorage.getItem('bm_gemini_api_key');
           if (legacyKey) {
-            apiKeysStore = [{
+            loaded = [{
               id: 'key_' + Date.now(),
               key: legacyKey,
               label: 'API Key Utama',
@@ -815,24 +891,29 @@
               imageCapable: null,
               revealed: false
             }];
-            saveApiKeysToLocal();
           }
-        }
-      } catch (e) {
-        apiKeysStore = [];
+        } catch (e) {}
+      }
+
+      apiKeysStore = Array.isArray(loaded) ? loaded : [];
+      if (apiKeysStore.length > 0) {
+        await saveApiKeysToLocal();
       }
       renderApiKeyList();
       updateEngineStatusHint();
     }
 
-    function saveApiKeysToLocal() {
+    async function saveApiKeysToLocal() {
       const cleanData = apiKeysStore.map(item => ({ ...item, revealed: false }));
-      localStorage.setItem(STORAGE_KEYS_LIST, JSON.stringify(cleanData));
+      try {
+        localStorage.setItem(STORAGE_KEYS_LIST, JSON.stringify(cleanData));
+      } catch (e) {}
+      await writeToIndexedDB(cleanData);
       document.getElementById('apiKeyCountBadge').textContent = apiKeysStore.length;
       updateEngineStatusHint();
     }
 
-    function addApiKeys() {
+    async function addApiKeys() {
       const rawInput = document.getElementById('newApiKeyInput').value.trim();
       const customLabel = document.getElementById('newApiLabelInput').value.trim();
       if (!rawInput) {
@@ -874,37 +955,41 @@
 
       document.getElementById('newApiKeyInput').value = '';
       document.getElementById('newApiLabelInput').value = '';
-      saveApiKeysToLocal();
+      await saveApiKeysToLocal();
       renderApiKeyList();
 
       if (addedCount > 0) {
-        showToast(`${addedCount} API Key disimpan & sedang dicek...`, 'success');
+        showToast(`${addedCount} API Key disimpan permanen & sedang dicek...`, 'success');
         const newlyAdded = apiKeysStore.slice(-addedCount);
         newlyAdded.forEach(item => testSingleApiKey(item.id));
+      } else {
+        showToast('API Key tersebut sudah tersimpan di daftar.', 'info');
       }
     }
 
-    function removeApiKey(id) {
+    async function removeApiKey(id) {
       apiKeysStore = apiKeysStore.filter(item => item.id !== id);
-      saveApiKeysToLocal();
+      await saveApiKeysToLocal();
       renderApiKeyList();
+      showToast('API Key dihapus dari pengaturan.', 'info');
     }
 
-    function clearAllApiKeys() {
+    async function clearAllApiKeys() {
       if (apiKeysStore.length === 0) return;
       apiKeysStore = [];
-      saveApiKeysToLocal();
+      await saveApiKeysToLocal();
       renderApiKeyList();
       showToast('Semua API Key dihapus dari browser.', 'info');
     }
 
-    function promoteApiKey(id) {
+    async function promoteApiKey(id) {
       const idx = apiKeysStore.findIndex(item => item.id === id);
       if (idx > 0) {
         const [picked] = apiKeysStore.splice(idx, 1);
         apiKeysStore.unshift(picked);
-        saveApiKeysToLocal();
+        await saveApiKeysToLocal();
         renderApiKeyList();
+        showToast('API Key dipindahkan ke Prioritas #1.', 'success');
       }
     }
 
@@ -994,7 +1079,7 @@
           item.status = 'error';
           item.imageCapable = false;
           item.statusText = `❌ Gagal / Tidak Aktif: ${msg}`;
-          saveApiKeysToLocal();
+          await saveApiKeysToLocal();
           renderApiKeyList();
           return;
         }
@@ -1019,7 +1104,7 @@
         item.statusText = `❌ Error Jaringan: ${e.message}`;
       }
 
-      saveApiKeysToLocal();
+      await saveApiKeysToLocal();
       renderApiKeyList();
     }
 
@@ -1060,7 +1145,7 @@
       const totalCount = apiKeysStore.length;
 
       if (totalCount > 0) {
-        hint.innerHTML = `<span class="text-emerald-400">✓ Tersimpan ${totalCount} Gemini API Key lokal (${activeCount} terverifikasi aktif) — rotasi otomatis aktif.</span>`;
+        hint.innerHTML = `<span class="text-emerald-400">✓ Tersimpan permanen ${totalCount} Gemini API Key di browser (${activeCount} terverifikasi aktif) — rotasi otomatis aktif.</span>`;
       } else if (hasValidToken()) {
         hint.innerHTML = `<span class="text-emerald-400">✓ Terhubung ke Akun Google OAuth.</span>`;
       } else {
@@ -1296,14 +1381,14 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
             if (keyItem.status === 'untested') {
               keyItem.status = 'ok';
               keyItem.statusText = '✅ Aktif (Terverifikasi saat Generate)';
-              saveApiKeysToLocal();
+              await saveApiKeysToLocal();
               renderApiKeyList();
             }
             return JSON.parse(data.candidates[0].content.parts[0].text);
           } else if (data.error) {
             keyItem.status = 'error';
             keyItem.statusText = `❌ ${data.error.message}`;
-            saveApiKeysToLocal();
+            await saveApiKeysToLocal();
             renderApiKeyList();
           }
         } catch (e) {}
@@ -1509,7 +1594,8 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
       selectedStyle: 'shocking_fact',
       selectedHookIndex: 0,
       generatedHooks: [],
-      parsedPoints: []
+      parsedPoints: [],
+      hasGeneratedTitles: false
     };
 
     function copyTextToClipboard(text, successMsg = 'Teks berhasil disalin!') {
@@ -1555,6 +1641,7 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
     function clearOutline() {
       const input = document.getElementById('outline-input');
       input.value = '';
+      hookState.hasGeneratedTitles = false;
       handleOutlineChange();
       showToast('Kolom ringkasan dibersihkan', 'info');
     }
@@ -1611,6 +1698,10 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
       const rawText = document.getElementById('outline-input').value;
       hookState.parsedPoints = parseOutlinePoints(rawText);
 
+      if (!rawText.trim()) {
+        hookState.hasGeneratedTitles = false;
+      }
+
       document.getElementById('point-counter').innerHTML = `
         <i data-lucide="list-ordered" class="w-3.5 h-3.5 text-indigo-400"></i>
         <span>${hookState.parsedPoints.length} poin terdeteksi</span>
@@ -1618,7 +1709,13 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
       document.getElementById('char-counter').textContent = `${rawText.length} karakter`;
       lucide.createIcons();
 
-      generateHooksAll(false);
+      renderHooks();
+      updateRefinePrompt();
+      if (hookState.hasGeneratedTitles) {
+        renderHookTitleSuggestions();
+      } else {
+        resetHookTitlePlaceholder();
+      }
     }
 
     function renderStyleSelector() {
@@ -1657,7 +1754,11 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
       hookState.selectedStyle = styleId;
       hookState.selectedHookIndex = 0;
       renderStyleSelector();
-      generateHooksAll(false);
+      renderHooks();
+      updateRefinePrompt();
+      if (hookState.hasGeneratedTitles) {
+        renderHookTitleSuggestions();
+      }
     }
 
     function cleanInstructionalText(text) {
@@ -1890,7 +1991,9 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
       hookState.selectedHookIndex = index;
       renderHooks();
       updateRefinePrompt();
-      renderHookTitleSuggestions();
+      if (hookState.hasGeneratedTitles) {
+        renderHookTitleSuggestions();
+      }
     }
 
     function updateRefinePrompt() {
@@ -1922,6 +2025,16 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
       statusBadge.textContent = pointCount > 0
         ? `Tersinkron dengan ${pointCount} poin materi`
         : 'Menunggu input ringkasan materi';
+    }
+
+    function resetHookTitlePlaceholder() {
+      const container = document.getElementById('hook-titles-container');
+      if (!container) return;
+      container.innerHTML = `
+        <div class="rounded-xl bg-studio-bg border border-studio-border px-4 py-3 text-xs sm:text-sm text-slate-400 text-center">
+          Tempel ringkasan materi di panel kiri lalu klik <strong>🪄 Generate Hook & Prompt</strong> untuk memunculkan 3 saran judul.
+        </div>
+      `;
     }
 
     function renderHookTitleSuggestions() {
@@ -1988,11 +2101,17 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
     }
 
     function generateHooksAll(notify = false) {
+      const rawText = document.getElementById('outline-input').value.trim();
+      if (!rawText) {
+        showToast('Harap tempel ringkasan materi terlebih dahulu sebelum melakukan Generate.', 'info');
+        return;
+      }
+      hookState.hasGeneratedTitles = true;
       renderHooks();
       updateRefinePrompt();
       renderHookTitleSuggestions();
       if (notify) {
-        showToast('Hook, Prompt & 3 Saran Judul diperbarui!', 'success');
+        showToast('Hook, Prompt & 3 Saran Judul berhasil dibuat!', 'success');
       }
     }
 
@@ -2212,7 +2331,7 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
             keyItem.status = 'ok';
             keyItem.imageCapable = true;
             keyItem.statusText = '✅ Aktif (Teks & Generate Gambar Siap)';
-            saveApiKeysToLocal();
+            await saveApiKeysToLocal();
             renderApiKeyList();
             return result;
           } else {
@@ -2220,7 +2339,7 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
             keyItem.status = 'warn';
             keyItem.imageCapable = false;
             keyItem.statusText = `⚠️ Gambar Gagal: ${result.error}`;
-            saveApiKeysToLocal();
+            await saveApiKeysToLocal();
             renderApiKeyList();
           }
         } catch (e) {
@@ -2547,8 +2666,8 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
     // =========================================================================
     // INITIALIZATION
     // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      loadApiKeysFromLocal();
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadApiKeysFromLocal();
       applyVisualStyle();
       renderStyleSelector();
       document.getElementById('outline-input').value = '';
