@@ -67,6 +67,7 @@
       --primary: #3b82f6;
       --primary-hover: #2563eb;
       --success: #10b981;
+      --warning: #f59e0b;
       --danger: #ef4444;
       --accent: #8b5cf6;
     }
@@ -241,6 +242,7 @@
     .btn-secondary { background-color: #334155; }
     .btn-secondary:hover { background-color: #475569; }
     .btn-success { background-color: var(--success); }
+    .btn-warning { background-color: var(--warning); color: #0f172a; }
     .btn-accent { background-color: var(--accent); }
     .btn-danger {
       background-color: rgba(239, 68, 68, 0.2);
@@ -302,6 +304,72 @@
 
     .title-actions { display: flex; gap: 6px; flex-shrink: 0; }
     .hint { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+
+    /* MULTI API KEY MANAGER */
+    .api-manager-body {
+      display: none;
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .api-manager-body.open {
+      display: block;
+    }
+
+    .api-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .api-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      flex-wrap: wrap;
+    }
+
+    .api-item.active-key {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    .api-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 220px;
+      flex: 1;
+    }
+
+    .api-key-mask {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.86rem;
+      color: #e2e8f0;
+    }
+
+    .status-pill {
+      display: inline-block;
+      font-size: 0.73rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      width: fit-content;
+    }
+
+    .status-untested { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+    .status-testing { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+    .status-ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .status-warn { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .status-error { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
 
     /* THUMBNAIL STUDIO */
     .thumb-layout {
@@ -383,12 +451,6 @@
       margin-bottom: 10px;
       text-transform: uppercase;
     }
-
-    .api-key-bar {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
   </style>
 </head>
 <body>
@@ -400,8 +462,12 @@
       <div class="subtitle">By Buana Media</div>
     </div>
     <div class="header-actions">
+      <button class="btn btn-secondary" onclick="toggleApiManager()">
+        🔑 Pengaturan API Key (<span id="apiKeyCountBadge">0</span>)
+      </button>
+
       <div class="user-pill" id="userProfilePill">
-        <span id="userStatusText">✓ Terhubung ke Akun Google (Gemini API Aktif)</span>
+        <span id="userStatusText">✓ Terhubung ke Akun Google</span>
         <button class="btn btn-danger btn-sm" style="padding:2px 8px; font-size:0.72rem;" onclick="disconnectGoogle()">Putuskan</button>
       </div>
 
@@ -411,6 +477,48 @@
       </button>
     </div>
   </header>
+
+  <!-- PENGATURAN MULTI-API KEY GEMINI (DISIMPAN LOKAL) -->
+  <div class="card" id="apiManagerCard">
+    <div class="card-header" style="margin-bottom:0; cursor:pointer;" onclick="toggleApiManager()">
+      <div>
+        <span class="badge">Manajemen API Key Lokal</span>
+        <label style="margin-top:6px; margin-bottom:0;">Pengaturan Multi-API Key Gemini (Otomatis Simpan di Browser & Rotasi Limit)</label>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;" onclick="event.stopPropagation()">
+        <button type="button" class="btn btn-warning btn-sm" id="btnTestAllApis" onclick="testAllApiKeys()">
+          🩺 Cek Semua API
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleApiManager()" id="btnToggleApiPanel">
+          Buka Panel
+        </button>
+      </div>
+    </div>
+
+    <div class="api-manager-body open" id="apiManagerBody">
+      <div class="row-2" style="align-items: end;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="newApiKeyInput">Tambah Gemini API Key (Bisa tempel 1 atau banyak baris sekaligus)</label>
+          <textarea id="newApiKeyInput" style="min-height: 68px;" autocomplete="off"></textarea>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="newApiLabelInput">Label / Nama Akun API (Opsional)</label>
+          <input type="text" id="newApiLabelInput" autocomplete="off" style="margin-bottom: 8px;">
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="addApiKeys()">
+              ➕ Simpan API Key
+            </button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="clearAllApiKeys()">
+              Hapus Semua
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="hint">Semua API Key disimpan secara lokal di browser Anda (<code>localStorage</code>). Saat melakukan generate, sistem otomatis memakai key yang aktif dan berpindah ke key berikutnya jika terkena limit kuota.</div>
+
+      <ul class="api-list" id="apiKeyList"></ul>
+    </div>
+  </div>
 
   <!-- INPUT SECTION -->
   <div class="card">
@@ -462,7 +570,7 @@
     <div class="form-group">
       <label for="extraNotes">Topik / Poin Pembahasan Spesifik (Opsional)</label>
       <input type="text" id="extraNotes" autocomplete="off">
-      <div class="hint" id="engineStatusHint">Status: Belum terhubung ke Akun Google.</div>
+      <div class="hint" id="engineStatusHint">Status Koneksi: Siap.</div>
     </div>
 
     <button class="btn btn-full" id="generateBtn" onclick="generateAll()">
@@ -547,16 +655,6 @@
       </div>
     </div>
 
-    <!-- GEMINI API KEY UNTUK IMAGE GENERATION -->
-    <div class="sub-panel">
-      <div class="sub-panel-title">0. Koneksi Gemini Image Generator (Google AI Studio API Key)</div>
-      <div class="api-key-bar">
-        <input type="password" id="geminiApiKeyInput" autocomplete="off" oninput="saveGeminiApiKey()">
-        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleApiKeyVisibility()">Lihat</button>
-      </div>
-      <div class="hint" id="apiKeyStatusHint">Masukkan API Key dari <strong>aistudio.google.com</strong> (tersimpan otomatis di browser) agar tombol "Generate Gambar Gemini AI" bisa menggambar langsung sesuai permintaan Anda dan menggabungkannya dengan foto wajah yang diunggah.</div>
-    </div>
-
     <div class="thumb-layout">
       <div class="canvas-wrapper">
         <canvas id="thumbCanvas" width="1280" height="720"></canvas>
@@ -569,7 +667,6 @@
           <div class="form-group" style="margin-bottom: 8px;">
             <label for="aiImagePrompt">Deskripsikan Gambar Thumbnail yang Diinginkan</label>
             <textarea id="aiImagePrompt" style="min-height: 82px;" autocomplete="off"></textarea>
-            <div class="hint">Contoh: "Buatkan thumbnail YouTube sinematik tentang misteri alam semesta, pria berkacamata terkejut menunjuk portal galaksi bercahaya biru, pencahayaan dramatis"</div>
           </div>
 
           <div class="row-2">
@@ -695,10 +792,14 @@
 <script>
   const GOOGLE_CLIENT_ID = "423132568683-j5nhd11sh0ldodt9c3h1u25nu60t4uu6.apps.googleusercontent.com";
   const GEMINI_OAUTH_SCOPE = "https://www.googleapis.com/auth/generative-language.retriever https://www.googleapis.com/auth/userinfo.email";
+  const STORAGE_KEYS_LIST = "bm_gemini_multi_api_keys_v1";
 
   let tokenClient = null;
   let googleAccessToken = null;
   let googleTokenExpiry = 0;
+
+  // Struktur item: { id, key, label, status, statusText, imageCapable, revealed }
+  let apiKeysStore = [];
 
   const VISUAL_STYLES = {
     pixar: "3D animated film style inspired by Disney and Pixar, featuring expressive stylized characters with large emotive eyes, soft cinematic lighting, warm vibrant colors, rich textures, and smooth depth of field. Strictly non-photorealistic.",
@@ -725,30 +826,294 @@
   let currentTopicEnglish = "ancient history and mysterious questions";
 
   window.addEventListener('DOMContentLoaded', () => {
-    const savedKey = localStorage.getItem('bm_gemini_api_key') || '';
-    if (savedKey) {
-      document.getElementById('geminiApiKeyInput').value = savedKey;
-      document.getElementById('apiKeyStatusHint').innerHTML = '<span style="color:#6ee7b7;">✓ Gemini API Key tersimpan dan siap digunakan untuk generate gambar AI.</span>';
-    }
+    loadApiKeysFromLocal();
     applyVisualStyle();
     renderThumbnail();
     initGoogleOAuth();
   });
 
-  function saveGeminiApiKey() {
-    const val = document.getElementById('geminiApiKeyInput').value.trim();
-    localStorage.setItem('bm_gemini_api_key', val);
-    const hint = document.getElementById('apiKeyStatusHint');
-    if (val) {
-      hint.innerHTML = '<span style="color:#6ee7b7;">✓ Gemini API Key tersimpan otomatis di browser.</span>';
-    } else {
-      hint.textContent = 'Masukkan API Key dari aistudio.google.com agar tombol "Generate Gambar Gemini AI" bisa menggambar langsung sesuai permintaan Anda.';
+  // ==========================================
+  // MULTI-API KEY MANAGER & CONNECTION TESTER
+  // ==========================================
+  function loadApiKeysFromLocal() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS_LIST);
+      if (raw) {
+        apiKeysStore = JSON.parse(raw);
+      } else {
+        // Migrasi jika sebelumnya pernah simpan single key
+        const legacyKey = localStorage.getItem('bm_gemini_api_key');
+        if (legacyKey) {
+          apiKeysStore = [{
+            id: 'key_' + Date.now(),
+            key: legacyKey,
+            label: 'API Key Utama',
+            status: 'untested',
+            statusText: 'Belum dicek',
+            imageCapable: null,
+            revealed: false
+          }];
+          saveApiKeysToLocal();
+        }
+      }
+    } catch (e) {
+      apiKeysStore = [];
+    }
+    renderApiKeyList();
+    updateEngineStatusHint();
+  }
+
+  function saveApiKeysToLocal() {
+    const cleanData = apiKeysStore.map(item => ({ ...item, revealed: false }));
+    localStorage.setItem(STORAGE_KEYS_LIST, JSON.stringify(cleanData));
+    document.getElementById('apiKeyCountBadge').textContent = apiKeysStore.length;
+    updateEngineStatusHint();
+  }
+
+  function toggleApiManager() {
+    const body = document.getElementById('apiManagerBody');
+    const btn = document.getElementById('btnToggleApiPanel');
+    body.classList.toggle('open');
+    btn.textContent = body.classList.contains('open') ? 'Tutup Panel' : 'Buka Panel';
+  }
+
+  function addApiKeys() {
+    const rawInput = document.getElementById('newApiKeyInput').value.trim();
+    const customLabel = document.getElementById('newApiLabelInput').value.trim();
+    if (!rawInput) {
+      alert('Masukkan minimal satu Gemini API Key terlebih dahulu.');
+      return;
+    }
+
+    // Pisahkan berdasarkan baris baru, koma, atau spasi
+    const parsedKeys = rawInput
+      .split(/[\n,\s]+/)
+      .map(k => k.trim())
+      .filter(k => k.length > 15);
+
+    if (parsedKeys.length === 0) {
+      alert('Format API Key tidak valid.');
+      return;
+    }
+
+    let addedCount = 0;
+    parsedKeys.forEach((keyStr, idx) => {
+      const exists = apiKeysStore.some(item => item.key === keyStr);
+      if (!exists) {
+        const autoNum = apiKeysStore.length + 1;
+        const label = customLabel
+          ? (parsedKeys.length > 1 ? `${customLabel} #${idx + 1}` : customLabel)
+          : `API Key #${autoNum}`;
+
+        apiKeysStore.push({
+          id: 'key_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          key: keyStr,
+          label,
+          status: 'untested',
+          statusText: 'Belum dicek',
+          imageCapable: null,
+          revealed: false
+        });
+        addedCount++;
+      }
+    });
+
+    document.getElementById('newApiKeyInput').value = '';
+    document.getElementById('newApiLabelInput').value = '';
+    saveApiKeysToLocal();
+    renderApiKeyList();
+
+    if (addedCount > 0) {
+      // Langsung cek koneksi key yang baru ditambahkan
+      const newlyAdded = apiKeysStore.slice(-addedCount);
+      newlyAdded.forEach(item => testSingleApiKey(item.id));
     }
   }
 
-  function toggleApiKeyVisibility() {
-    const inp = document.getElementById('geminiApiKeyInput');
-    inp.type = inp.type === 'password' ? 'text' : 'password';
+  function removeApiKey(id) {
+    apiKeysStore = apiKeysStore.filter(item => item.id !== id);
+    saveApiKeysToLocal();
+    renderApiKeyList();
+  }
+
+  function clearAllApiKeys() {
+    if (apiKeysStore.length === 0) return;
+    if (!confirm('Hapus semua API Key yang tersimpan di browser ini?')) return;
+    apiKeysStore = [];
+    saveApiKeysToLocal();
+    renderApiKeyList();
+  }
+
+  function promoteApiKey(id) {
+    const idx = apiKeysStore.findIndex(item => item.id === id);
+    if (idx > 0) {
+      const [picked] = apiKeysStore.splice(idx, 1);
+      apiKeysStore.unshift(picked);
+      saveApiKeysToLocal();
+      renderApiKeyList();
+    }
+  }
+
+  function toggleRevealKey(id) {
+    const item = apiKeysStore.find(k => k.id === id);
+    if (item) {
+      item.revealed = !item.revealed;
+      renderApiKeyList();
+    }
+  }
+
+  function maskKeyString(key) {
+    if (!key || key.length < 12) return '••••••••';
+    return `${key.slice(0, 8)}••••••••••••••••${key.slice(-4)}`;
+  }
+
+  function renderApiKeyList() {
+    const list = document.getElementById('apiKeyList');
+    document.getElementById('apiKeyCountBadge').textContent = apiKeysStore.length;
+
+    if (apiKeysStore.length === 0) {
+      list.innerHTML = `<li class="api-item" style="justify-content:center; color:var(--muted); font-size:0.84rem;">Belum ada API Key tersimpan. Tambahkan satu atau beberapa Gemini API Key di atas.</li>`;
+      return;
+    }
+
+    list.innerHTML = '';
+    apiKeysStore.forEach((item, index) => {
+      const li = document.createElement('li');
+      li.className = 'api-item' + (index === 0 ? ' active-key' : '');
+
+      let badgeClass = 'status-untested';
+      if (item.status === 'testing') badgeClass = 'status-testing';
+      else if (item.status === 'ok') badgeClass = 'status-ok';
+      else if (item.status === 'warn') badgeClass = 'status-warn';
+      else if (item.status === 'error') badgeClass = 'status-error';
+
+      const primaryBadge = index === 0
+        ? `<span style="background:rgba(59,130,246,0.25); color:#93c5fd; padding:1px 7px; border-radius:4px; font-size:0.7rem; margin-left:6px;">PRIORITAS #1</span>`
+        : '';
+
+      li.innerHTML = `
+        <div class="api-info">
+          <div style="font-size:0.84rem; font-weight:600; color:#f8fafc;">
+            ${escapeHtml(item.label)} ${primaryBadge}
+          </div>
+          <div class="api-key-mask">${item.revealed ? escapeHtml(item.key) : maskKeyString(item.key)}</div>
+          <span class="status-pill ${badgeClass}">${escapeHtml(item.statusText)}</span>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleRevealKey('${item.id}')">${item.revealed ? 'Sembunyikan' : 'Lihat'}</button>
+          <button type="button" class="btn btn-warning btn-sm" onclick="testSingleApiKey('${item.id}')">Cek Koneksi</button>
+          ${index > 0 ? `<button type="button" class="btn btn-primary btn-sm" onclick="promoteApiKey('${item.id}')">Jadikan Utama</button>` : ''}
+          <button type="button" class="btn btn-danger btn-sm" onclick="removeApiKey('${item.id}')">Hapus</button>
+        </div>
+      `;
+      list.appendChild(li);
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+
+  async function testSingleApiKey(id) {
+    const item = apiKeysStore.find(k => k.id === id);
+    if (!item) return;
+
+    item.status = 'testing';
+    item.statusText = '⏳ Mengecek koneksi Teks & Gambar...';
+    renderApiKeyList();
+
+    try {
+      // 1. Cek endpoint Teks (gemini-2.5-flash)
+      const resText = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(item.key)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: 'Reply OK' }] }],
+          generationConfig: { maxOutputTokens: 5 }
+        })
+      });
+      const dataText = await resText.json();
+
+      if (!resText.ok || dataText.error) {
+        const msg = dataText.error?.message || `HTTP ${resText.status}`;
+        item.status = 'error';
+        item.imageCapable = false;
+        item.statusText = `❌ Gagal / Tidak Aktif: ${msg}`;
+        saveApiKeysToLocal();
+        renderApiKeyList();
+        return;
+      }
+
+      // 2. Cek ketersediaan model Gambar pada daftar model key ini
+      const resModels = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(item.key)}`);
+      const dataModels = await resModels.json();
+      const modelNames = (dataModels.models || []).map(m => m.name || '');
+      const hasImageModel = modelNames.some(n => n.includes('image') || n.includes('imagen'));
+
+      if (hasImageModel) {
+        item.status = 'ok';
+        item.imageCapable = true;
+        item.statusText = '✅ Aktif (Teks & Generate Gambar Siap)';
+      } else {
+        item.status = 'warn';
+        item.imageCapable = false;
+        item.statusText = '⚠️ Aktif Teks Saja (Model Gambar tidak tersedia di proyek ini)';
+      }
+    } catch (e) {
+      item.status = 'error';
+      item.imageCapable = false;
+      item.statusText = `❌ Error Jaringan: ${e.message}`;
+    }
+
+    saveApiKeysToLocal();
+    renderApiKeyList();
+  }
+
+  async function testAllApiKeys() {
+    if (apiKeysStore.length === 0) {
+      alert('Belum ada API Key yang tersimpan untuk dicek.');
+      return;
+    }
+    const btn = document.getElementById('btnTestAllApis');
+    btn.disabled = true;
+    btn.textContent = '⏳ Mengecek semua...';
+
+    for (const item of apiKeysStore) {
+      await testSingleApiKey(item.id);
+    }
+
+    btn.disabled = false;
+    btn.textContent = '🩺 Cek Semua API';
+  }
+
+  function getOrderedCandidateKeys(preferImage = false) {
+    if (apiKeysStore.length === 0) return [];
+    // Urutkan: yang status 'ok' dan imageCapable dulu, lalu 'untested'/'warn', terakhir 'error'
+    return [...apiKeysStore].sort((a, b) => {
+      const score = (k) => {
+        if (preferImage && k.status === 'ok' && k.imageCapable) return 0;
+        if (k.status === 'ok') return 1;
+        if (k.status === 'untested' || k.status === 'warn') return 2;
+        return 3;
+      };
+      return score(a) - score(b);
+    });
+  }
+
+  function updateEngineStatusHint() {
+    const hint = document.getElementById('engineStatusHint');
+    const activeCount = apiKeysStore.filter(k => k.status === 'ok' || k.status === 'warn').length;
+    const totalCount = apiKeysStore.length;
+
+    if (totalCount > 0) {
+      hint.innerHTML = `<span style="color:#6ee7b7;">✓ Tersimpan ${totalCount} Gemini API Key lokal (${activeCount} terverifikasi aktif) — rotasi otomatis aktif.</span>`;
+    } else if (hasValidToken()) {
+      hint.innerHTML = `<span style="color:#6ee7b7;">✓ Terhubung ke Akun Google OAuth.</span>`;
+    } else {
+      hint.textContent = 'Status Koneksi: Belum ada API Key tersimpan atau Akun Google terhubung.';
+    }
   }
 
   // ==========================================
@@ -797,7 +1162,7 @@
       if (res.ok) {
         const info = await res.json();
         if (info.email) {
-          document.getElementById('userStatusText').textContent = `✓ ${info.email} (Gemini API Aktif)`;
+          document.getElementById('userStatusText').textContent = `✓ ${info.email}`;
         }
       }
     } catch (e) {}
@@ -806,25 +1171,13 @@
   function updateConnectionUI(connected) {
     const btn = document.getElementById('btnGoogleConnect');
     const pill = document.getElementById('userProfilePill');
-    const hint = document.getElementById('engineStatusHint');
-
-    if (connected) {
-      btn.style.display = 'none';
-      pill.style.display = 'inline-flex';
-      hint.innerHTML = `<span style="color:#6ee7b7;">✓ Terhubung ke Akun Google.</span>`;
-    } else {
-      btn.style.display = 'inline-flex';
-      pill.style.display = 'none';
-      hint.textContent = 'Status: Belum terhubung ke Akun Google.';
-    }
+    btn.style.display = connected ? 'none' : 'inline-flex';
+    pill.style.display = connected ? 'inline-flex' : 'none';
+    updateEngineStatusHint();
   }
 
   function hasValidToken() {
     return Boolean(googleAccessToken && Date.now() < googleTokenExpiry);
-  }
-
-  function getActiveApiKey() {
-    return document.getElementById('geminiApiKeyInput').value.trim();
   }
 
   // ==========================================
@@ -929,8 +1282,8 @@
   }
 
   async function tryGeminiTextAnalysis(ytUrl, rawTitle, seriesName, epSuffix, voiceInstruction, durationInstruction, extraNotes) {
-    const apiKey = getActiveApiKey();
-    if (!apiKey && !hasValidToken()) return null;
+    const candidateKeys = getOrderedCandidateKeys(false);
+    if (candidateKeys.length === 0 && !hasValidToken()) return null;
 
     const prompt = `Anda adalah asisten kreatif kanal YouTube "Agus Siahaan" untuk seri "${seriesName}".
 Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extraNotes}"), kembalikan JSON murni:
@@ -943,44 +1296,70 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
   "ai_image_prompt": "Deskripsi gambar thumbnail YouTube sinematik dan dramatis dalam bahasa Indonesia yang menggambarkan topik video ini secara visual"
 }`;
 
-    const endpoint = apiKey
-      ? `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`
-      : 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+    // Coba setiap API key yang tersimpan secara berurutan jika gagal/limit
+    for (const keyItem of candidateKeys) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(keyItem.key)}`;
+      try {
+        let res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }, ...(ytUrl ? [{ file_data: { file_uri: ytUrl } }] : [])] }],
+            generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
+          })
+        });
+        let data = await res.json();
 
-    const headers = { 'Content-Type': 'application/json' };
-    if (!apiKey && hasValidToken()) {
-      headers['Authorization'] = `Bearer ${googleAccessToken}`;
+        if (data.error && ytUrl) {
+          res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
+            })
+          });
+          data = await res.json();
+        }
+
+        if (data.candidates) {
+          if (keyItem.status === 'untested') {
+            keyItem.status = 'ok';
+            keyItem.statusText = '✅ Aktif (Terverifikasi saat Generate)';
+            saveApiKeysToLocal();
+            renderApiKeyList();
+          }
+          return JSON.parse(data.candidates[0].content.parts[0].text);
+        } else if (data.error) {
+          keyItem.status = 'error';
+          keyItem.statusText = `❌ ${data.error.message}`;
+          saveApiKeysToLocal();
+          renderApiKeyList();
+        }
+      } catch (e) {}
     }
 
-    try {
-      let res = await fetch(endpoint, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }, ...(ytUrl ? [{ file_data: { file_uri: ytUrl } }] : [])] }],
-          generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
-        })
-      });
-      let data = await res.json();
-
-      if (data.error && ytUrl) {
-        res = await fetch(endpoint, {
+    // Fallback ke OAuth Google jika ada
+    if (hasValidToken()) {
+      try {
+        const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
           method: 'POST',
-          headers,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${googleAccessToken}`
+          },
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
             generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
           })
         });
-        data = await res.json();
-      }
-
-      if (data.candidates) {
-        return JSON.parse(data.candidates[0].content.parts[0].text);
-      }
-    } catch (e) {
-      console.warn('Gemini text analysis fallback:', e);
+        const data = await res.json();
+        if (data.candidates) {
+          return JSON.parse(data.candidates[0].content.parts[0].text);
+        }
+      } catch (e) {}
     }
+
     return null;
   }
 
@@ -1111,13 +1490,13 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
     btn.disabled = false;
     btn.textContent = '⚡ Generate Prompt, Saran Judul & Thumbnail';
 
-    if (getActiveApiKey()) {
+    if (apiKeysStore.length > 0) {
       generateAiThumbnailBg();
     }
   }
 
   // ==========================================
-  // GEMINI IMAGE GENERATION (SEPERTI CHAT GEMINI)
+  // GEMINI IMAGE GENERATION (ROTASI MULTI-API KEY)
   // ==========================================
   function applyThumbPreset(presetName) {
     fullGeneratedThumbObj = null;
@@ -1235,12 +1614,7 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
     }
   }
 
-  async function callGeminiImageGenerator(promptText, aspectRatio, includeFaceRef) {
-    const apiKey = getActiveApiKey();
-    if (!apiKey) {
-      return { url: null, error: 'Masukkan Gemini API Key dari Google AI Studio pada Panel 0 di atas.' };
-    }
-
+  async function callGeminiImageWithSingleKey(apiKey, promptText, aspectRatio, includeFaceRef) {
     const parts = [{ text: promptText }];
     if (includeFaceRef && rawCharBase64) {
       parts.push({
@@ -1251,68 +1625,97 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
       });
     }
 
-    // 1. Coba gemini-2.5-flash-image (mendukung penggabungan foto wajah + prompt persis seperti chat Gemini)
-    try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts }],
-          generationConfig: {
-            responseModalities: ["IMAGE"],
-            imageConfig: { aspectRatio: aspectRatio }
-          }
-        })
-      });
-      const data = await res.json();
-      const imgPart = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
-      if (imgPart && imgPart.inlineData?.data) {
-        return {
-          url: `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`,
-          error: null
-        };
-      }
-
-      // 2. Fallback ke gemini-2.0-flash-exp-image-generation jika tersedia di akun
-      const res2 = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts }],
-          generationConfig: {
-            responseModalities: ["TEXT", "IMAGE"]
-          }
-        })
-      });
-      const data2 = await res2.json();
-      const imgPart2 = data2.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
-      if (imgPart2 && imgPart2.inlineData?.data) {
-        return {
-          url: `data:${imgPart2.inlineData.mimeType || 'image/png'};base64,${imgPart2.inlineData.data}`,
-          error: null
-        };
-      }
-
-      // 3. Fallback ke Imagen 3 (text-to-image)
-      const res3 = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${encodeURIComponent(apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          instances: [{ prompt: promptText }],
-          parameters: { sampleCount: 1, aspectRatio: aspectRatio }
-        })
-      });
-      const data3 = await res3.json();
-      const b64 = data3.predictions?.[0]?.bytesBase64Encoded;
-      if (b64) {
-        return { url: `data:image/png;base64,${b64}`, error: null };
-      }
-
-      const errMsg = data.error?.message || data2.error?.message || data3.error?.message || 'Gagal menghasilkan gambar.';
-      return { url: null, error: errMsg };
-    } catch (e) {
-      return { url: null, error: e.message };
+    // 1. gemini-2.5-flash-image
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts }],
+        generationConfig: {
+          responseModalities: ["IMAGE"],
+          imageConfig: { aspectRatio: aspectRatio }
+        }
+      })
+    });
+    const data = await res.json();
+    const imgPart = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+    if (imgPart && imgPart.inlineData?.data) {
+      return {
+        url: `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`,
+        error: null
+      };
     }
+
+    // 2. gemini-2.0-flash-exp-image-generation
+    const res2 = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts }],
+        generationConfig: {
+          responseModalities: ["TEXT", "IMAGE"]
+        }
+      })
+    });
+    const data2 = await res2.json();
+    const imgPart2 = data2.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+    if (imgPart2 && imgPart2.inlineData?.data) {
+      return {
+        url: `data:${imgPart2.inlineData.mimeType || 'image/png'};base64,${imgPart2.inlineData.data}`,
+        error: null
+      };
+    }
+
+    // 3. imagen-3.0-generate-002
+    const res3 = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${encodeURIComponent(apiKey)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        instances: [{ prompt: promptText }],
+        parameters: { sampleCount: 1, aspectRatio: aspectRatio }
+      })
+    });
+    const data3 = await res3.json();
+    const b64 = data3.predictions?.[0]?.bytesBase64Encoded;
+    if (b64) {
+      return { url: `data:image/png;base64,${b64}`, error: null };
+    }
+
+    const errMsg = data.error?.message || data2.error?.message || data3.error?.message || 'Gagal menghasilkan gambar.';
+    return { url: null, error: errMsg };
+  }
+
+  async function callGeminiImageGenerator(promptText, aspectRatio, includeFaceRef) {
+    const candidates = getOrderedCandidateKeys(true);
+    if (candidates.length === 0) {
+      return { url: null, error: 'Tambahkan minimal satu Gemini API Key pada Pengaturan API Key di bagian atas halaman.' };
+    }
+
+    let lastError = 'Semua API Key gagal menghasilkan gambar.';
+    for (const keyItem of candidates) {
+      try {
+        const result = await callGeminiImageWithSingleKey(keyItem.key, promptText, aspectRatio, includeFaceRef);
+        if (result.url) {
+          keyItem.status = 'ok';
+          keyItem.imageCapable = true;
+          keyItem.statusText = '✅ Aktif (Teks & Generate Gambar Siap)';
+          saveApiKeysToLocal();
+          renderApiKeyList();
+          return result;
+        } else {
+          lastError = `[${keyItem.label}] ${result.error}`;
+          keyItem.status = 'warn';
+          keyItem.imageCapable = false;
+          keyItem.statusText = `⚠️ Gambar Gagal: ${result.error}`;
+          saveApiKeysToLocal();
+          renderApiKeyList();
+        }
+      } catch (e) {
+        lastError = `[${keyItem.label}] ${e.message}`;
+      }
+    }
+
+    return { url: null, error: lastError };
   }
 
   async function generateAiThumbnailBg() {
@@ -1340,7 +1743,7 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
 
     btn.disabled = true;
     btn.textContent = '⏳ Gemini Menggambar...';
-    status.textContent = '✨ Mengirim permintaan gambar ke Gemini AI...';
+    status.textContent = '✨ Mengirim permintaan gambar ke Gemini AI (otomatis rotasi API Key jika limit)...';
 
     const result = await callGeminiImageGenerator(finalPrompt, aspect, genMode === 'full_thumbnail');
 
@@ -1403,7 +1806,6 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
 
     ctx.clearRect(0, 0, W, H);
 
-    // Jika mode Gambar Utuh dari Gemini AI aktif, tampilkan penuh di canvas
     if (fullGeneratedThumbObj && fullGeneratedThumbObj.complete) {
       const imgRatio = fullGeneratedThumbObj.width / fullGeneratedThumbObj.height;
       const canvasRatio = W / H;
