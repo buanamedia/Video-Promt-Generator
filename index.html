@@ -492,7 +492,7 @@
           <div>
             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Cloudflare Workers AI & Pollinations.ai (Gratis)</span>
             <h2 class="text-base sm:text-lg font-bold text-white mt-1">Pembuat Thumbnail YouTube</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Otomatis meracik prompt visual dari Tab 1 & 2, menggabungkan karakter wajah Anda & men-generate gambar via API</p>
+            <p class="text-xs text-slate-400 mt-0.5">Otomatis meracik latar visual sesuai tema pembahasan Tab 1 & 2, lalu memadukannya dengan karakter wajah Anda</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <button type="button" onclick="openApiModal('image')"
@@ -518,7 +518,7 @@
           <div class="lg:col-span-7 bg-studio-bg border border-studio-border rounded-2xl p-4 flex flex-col items-center lg:sticky lg:top-28">
             <canvas id="thumbCanvas" width="1280" height="720"></canvas>
             <div id="thumbStatus" class="mt-3 text-xs sm:text-sm text-indigo-300 text-center">
-              Klik "Pakai di Thumbnail" pada saran judul di Tab 1 atau Tab 2 untuk mengisi prompt visual otomatis, lalu klik "✨ Generate Gambar AI".
+              Klik "Pakai di Thumbnail" pada saran judul di Tab 1 atau Tab 2 untuk mengisi prompt latar sesuai tema pembahasan, lalu klik "✨ Generate Gambar AI".
             </div>
           </div>
 
@@ -527,7 +527,7 @@
             <!-- Panel 1: Prompt Visual AI Otomatis -->
             <div class="bg-studio-bg border border-indigo-500/40 rounded-xl p-4 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="text-xs font-bold text-indigo-300 uppercase tracking-wider">1. Prompt Visual Gambar (Otomatis dari Tab 1 & 2)</div>
+                <div class="text-xs font-bold text-indigo-300 uppercase tracking-wider">1. Prompt Visual Latar Tema (Tanpa Karakter Kartun)</div>
                 <button type="button" id="btnRefreshVisualPrompt" onclick="autoBuildVisualPromptFromContext()"
                   class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-[11px] font-semibold text-indigo-200 transition cursor-pointer">
                   <i data-lucide="refresh-cw" class="w-3 h-3"></i>
@@ -708,7 +708,7 @@
       <div id="apiModalPanelText" class="p-5 overflow-y-auto flex-1 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-500/10 border border-indigo-500/30 rounded-xl px-4 py-3">
           <div class="text-xs text-indigo-200">
-            <strong>Khusus Generate Teks & Racik Prompt Visual:</strong> Prompt Generator, Saran Judul SEO, Short Video Hook Generator, dan peracik prompt gambar memakai <code>gemini-3.5-flash-lite</code> (Gratis).
+            <strong>Khusus Generate Teks & Racik Prompt Latar:</strong> Prompt Generator, Saran Judul SEO, Short Video Hook Generator, dan peracik prompt latar gambar memakai <code>gemini-3.5-flash-lite</code> (Gratis).
           </div>
           <button type="button" id="btnTestAllApis" onclick="testAllApiKeys()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition cursor-pointer shrink-0">
             🩺 Cek Semua API Teks
@@ -867,9 +867,11 @@
       sourceTab: '',
       title: '',
       themeOrSeries: '',
-      visualStyleDesc: '',
+      referenceTitle: '',
       summaryOrPrompt: ''
     };
+
+    let lastDetectedVideoTitle = '';
 
     function openVaultDB() {
       return new Promise((resolve, reject) => {
@@ -1159,7 +1161,7 @@
         const res = await fetch(url, {
           method: 'POST',
           headers,
-          body: JSON.stringify({ prompt: 'minimalist dark blue studio background' })
+          body: JSON.stringify({ prompt: 'minimalist dark blue studio background, no people' })
         });
         const data = await res.json();
         if (res.ok && data.image) {
@@ -1522,7 +1524,7 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
   "thumb_sub": "2-3 kata singkat di atas",
   "thumb_line1": "3-4 KATA HURUF KAPITAL SOROTAN UTAMA",
   "thumb_line2": "3-4 KATA HURUF KAPITAL PENJELAS",
-  "ai_image_prompt": "Cinematic dramatic YouTube thumbnail background illustration about [ringkasan topik dalam bahasa Inggris], high contrast volumetric lighting, no text, no watermark"
+  "ai_image_prompt": "Cinematic dramatic YouTube thumbnail background scene depicting the environment, landmarks, or symbolic objects of [topik pembahasan dalam bahasa Inggris], atmospheric volumetric lighting, rich depth, empty space on the side for host portrait, strictly no people, no characters, no human figures, no text, no watermark"
 }`;
 
       for (const keyItem of candidateKeys) {
@@ -1571,7 +1573,7 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
     }
 
     // =========================================================================
-    // BRIDGING TAB 1 & TAB 2 -> TAB 3 (OTOMATIS RACIK PROMPT VISUAL GAMBAR)
+    // BRIDGING TAB 1 & TAB 2 -> TAB 3 (OTOMATIS RACIK LATAR TEMA TANPA KARAKTER)
     // =========================================================================
     async function sendTitleToThumbnailTab(fullTitle, sourceTab = 'tab1') {
       const cleanPart = fullTitle.split('|')[0].replace(/#Shorts/gi, '').trim();
@@ -1587,9 +1589,7 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
         document.getElementById('thumbLine2').value = words.slice(mid).join(' ');
       }
 
-      // Kumpulkan konteks dari Tab 1 atau Tab 2
       const seriesName = document.getElementById('seriesName').value.trim() || 'Beda Sudut Pandang';
-      const visualStyleText = document.getElementById('col1Output').value.trim();
 
       if (sourceTab === 'tab2') {
         const outlineRaw = document.getElementById('outline-input').value.trim();
@@ -1600,7 +1600,7 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
           sourceTab: 'Tab 2 (Short Video Hook Generator)',
           title: cleanPart,
           themeOrSeries: `${seriesName} — ${selectedStyleObj ? selectedStyleObj.name : 'Short Video'}`,
-          visualStyleDesc: visualStyleText,
+          referenceTitle: '',
           summaryOrPrompt: [activeHook, outlineRaw].filter(Boolean).join('\n')
         };
         document.getElementById('thumbAspect').value = '9:16';
@@ -1609,24 +1609,29 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
         const customPromptCol2 = document.getElementById('col2Output').value.trim();
         const extraNotes = document.getElementById('extraNotes').value.trim();
 
+        // Ambil inti pembahasan dari Kolom 2 (hapus instruksi suara/opening/closing standar agar fokus pada topik)
+        const cleanedTopicSummary = customPromptCol2
+          .replace(/Start with an engaging hook[\s\S]*?Focus the discussion on:\s*/i, '')
+          .replace(/Narrate the entire video[\s\S]*$/i, '')
+          .trim();
+
         activeThumbnailContext = {
           sourceTab: 'Tab 1 (Prompt Generator)',
           title: cleanPart,
           themeOrSeries: seriesName,
-          visualStyleDesc: visualStyleText,
-          summaryOrPrompt: [extraNotes, customPromptCol2].filter(Boolean).join('\n')
+          referenceTitle: lastDetectedVideoTitle,
+          summaryOrPrompt: [extraNotes, lastDetectedVideoTitle, cleanedTopicSummary].filter(Boolean).join('\n')
         };
       }
 
       document.getElementById('thumbTopTag').value = seriesName.toUpperCase();
       switchMainTab('thumbnail');
 
-      // Tampilkan badge sumber konteks
       const ctxBadge = document.getElementById('thumbContextBadge');
       ctxBadge.classList.remove('hidden');
       ctxBadge.innerHTML = `<strong>Sumber Konteks:</strong> ${escapeHtml(activeThumbnailContext.sourceTab)} • <strong>Judul:</strong> "${escapeHtml(cleanPart)}"`;
 
-      // Otomatis generate prompt visual gambar sesuai judul & tema
+      // Otomatis generate prompt latar visual sesuai tema pembahasan (tanpa karakter orang/kartun)
       await autoBuildVisualPromptFromContext();
     }
 
@@ -1636,14 +1641,13 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
       const refreshBtn = document.getElementById('btnRefreshVisualPrompt');
 
       const title = activeThumbnailContext.title || document.getElementById('thumbLine1').value.trim() || currentTopicEnglish;
-      const theme = activeThumbnailContext.themeOrSeries || document.getElementById('seriesName').value.trim() || 'Cinematic Storytelling';
-      const styleHint = activeThumbnailContext.visualStyleDesc || document.getElementById('col1Output').value.trim();
-      const contextBody = activeThumbnailContext.summaryOrPrompt || document.getElementById('col2Output').value.trim() || document.getElementById('outline-input').value.trim();
+      const theme = activeThumbnailContext.themeOrSeries || document.getElementById('seriesName').value.trim() || 'Mystery & History';
+      const contextBody = activeThumbnailContext.summaryOrPrompt || document.getElementById('extraNotes').value.trim() || document.getElementById('outline-input').value.trim();
 
       const candidateKeys = getOrderedCandidateTextKeys();
       if (candidateKeys.length === 0) {
-        promptTextarea.value = `Cinematic dramatic YouTube thumbnail background scene illustrating "${title}" (${theme}), ${styleHint ? styleHint.slice(0, 140) : 'rich atmospheric lighting, vibrant colors'}, clean composition leaving space for host portrait on the side, ultra detailed, no text, no watermark`;
-        status.textContent = '✓ Prompt visual latar disusun dari judul & tema. Klik "✨ Generate Gambar AI" untuk membuat gambar.';
+        promptTextarea.value = `Dramatic cinematic environment and symbolic scenery representing "${title}" (${theme}), rich atmospheric lighting, deep shadows and glowing highlights, clean background framing with open space for host photo overlay, strictly no people, no human characters, no faces, no text, no watermark`;
+        status.textContent = '✓ Prompt latar tema disusun. Klik "✨ Generate Gambar AI" untuk membuat gambar.';
         return;
       }
 
@@ -1651,21 +1655,21 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
         refreshBtn.disabled = true;
         refreshBtn.innerHTML = '<span>⏳ Meracik...</span>';
       }
-      status.textContent = '⏳ Gemini sedang meracik prompt visual latar thumbnail sesuai judul & tema...';
-      promptTextarea.value = '⏳ Sedang meracik deskripsi visual gambar berdasarkan judul dan materi...';
+      status.textContent = '⏳ Gemini sedang meracik prompt latar visual sesuai topik & tema pembahasan...';
+      promptTextarea.value = '⏳ Sedang meracik deskripsi latar adegan berdasarkan topik dan tema pembahasan...';
 
-      const metaPrompt = `Anda adalah art director thumbnail YouTube profesional.
-Buatlah 1 prompt gambar AI berbahasa Inggris (untuk model FLUX / Diffusion) berdasarkan data video berikut:
+      const metaPrompt = `Anda adalah art director latar thumbnail YouTube.
+Tugas Anda adalah membuat 1 prompt gambar AI berbahasa Inggris untuk **LATAR BELAKANG / SCENERY / OBJEK VISUAL** yang menggambarkan tema dan topik yang sedang dibahas pada video berikut:
+
 - Judul Video: "${title}"
 - Tema / Segmen: "${theme}"
-- Gaya Visual Pilihan: "${styleHint}"
-- Ringkasan / Materi Video: "${contextBody.slice(0, 900)}"
+- Pokok Pembahasan / Materi: "${contextBody.slice(0, 1000)}"
 
-Aturan wajib:
-1. Gambarkan adegan visual yang kuat, dramatis, emosional, dan relevan dengan inti cerita/topik di atas.
-2. Ikuti nuansa gaya visual pilihan di atas (misalnya 3D Pixar, dark comic, anime, atau cinematic illustration).
-3. Sisakan ruang komposisi yang bersih di sisi kiri/kanan agar foto karakter/host yang di-upload user dapat ditempel dengan jelas di depan latar.
-4. DILARANG menyertakan tulisan, huruf, angka, atau watermark di dalam prompt gambar ("no text, no letters, no watermark").
+ATURAN SANGAT PENTING (WAJIB DIPATUHI):
+1. FOKUS PADA LINGKUNGAN, TEMPAT, ARTEFAK, SIMBOL, ATAU SUASANA TEMA YANG DIBAHAS (contoh: jika membahas Taman Eden & pengasingan, gambarkan gerbang batu kuno bercahaya di tengah taman misterius dengan kabut dramatis dan langit senja; jika membahas kosmos/multiverse, gambarkan pusaran galaksi & portal dimensi; jika membahas sejarah, gambarkan reruntuhan atau manuskrip kuno dramatis).
+2. DILARANG KERAS MEMASUKKAN MANUSIA, KARAKTER, ORANG, ILMUWAN, TOKOH KARTUN, ATAU WAJAH APAPUN ke dalam prompt gambar! Karena foto orang/host sudah akan ditempel terpisah dari foto yang di-upload user.
+3. Sisakan ruang latar yang tidak terlalu ramai di sisi kiri/kanan agar foto karakter host terlihat kontras dan menonjol.
+4. DILARANG menyertakan tulisan, huruf, angka, atau watermark ("strictly no people, no characters, no faces, no text, no watermark").
 5. Kembalikan HANYA teks prompt berbahasa Inggris saja (1 paragraf padat maksimal 65 kata), tanpa tanda kutip dan tanpa penjelasan tambahan.`;
 
       let generatedVisualPrompt = '';
@@ -1697,12 +1701,12 @@ Aturan wajib:
 
       if (generatedVisualPrompt) {
         promptTextarea.value = generatedVisualPrompt;
-        const charInfo = rawCharImageObj ? 'Karakter foto Anda sudah terpasang.' : 'Upload foto karakter Anda di panel 2 jika ingin menampilkan wajah.';
-        status.textContent = `✅ Prompt visual otomatis siap! ${charInfo} Klik "✨ Generate Gambar AI".`;
-        showToast('Prompt visual thumbnail otomatis diracik dari judul & tema!', 'success');
+        const charInfo = rawCharImageObj ? 'Karakter foto Anda siap digabungkan.' : 'Upload foto karakter Anda di panel 2 jika ingin menampilkan wajah.';
+        status.textContent = `✅ Prompt latar tema siap! ${charInfo} Klik "✨ Generate Gambar AI".`;
+        showToast('Prompt latar sesuai tema pembahasan berhasil diracik!', 'success');
       } else {
-        promptTextarea.value = `Cinematic dramatic YouTube thumbnail background scene illustrating "${title}" (${theme}), rich volumetric lighting, atmospheric depth, clean framing for host portrait overlay, ultra detailed, no text, no watermark`;
-        status.textContent = '✓ Prompt visual disusun. Klik "✨ Generate Gambar AI" untuk membuat gambar.';
+        promptTextarea.value = `Dramatic cinematic environment and symbolic scenery representing "${title}" (${theme}), rich volumetric lighting, atmospheric depth, open space on the side for host photo overlay, strictly no people, no characters, no faces, no text, no watermark`;
+        status.textContent = '✓ Prompt latar disusun. Klik "✨ Generate Gambar AI" untuk membuat gambar.';
       }
     }
 
@@ -1735,14 +1739,17 @@ Aturan wajib:
         const meta = await fetchYouTubeMetadata(ytUrl);
         if (meta && meta.title) {
           rawTitle = meta.title;
+          lastDetectedVideoTitle = rawTitle;
           authorName = meta.author_name || '';
           metaBox.classList.remove('hidden');
           metaBox.innerHTML = `<strong>Video Terdeteksi:</strong> ${escapeHtml(rawTitle)} ${authorName ? `<em>(${escapeHtml(authorName)})</em>` : ''}`;
         } else {
+          lastDetectedVideoTitle = '';
           metaBox.classList.remove('hidden');
           metaBox.innerHTML = `<strong>Info:</strong> Metadata judul tidak dapat ditarik otomatis. Prompt tetap disusun dari sumber utama.`;
         }
       } else {
+        lastDetectedVideoTitle = '';
         metaBox.classList.add('hidden');
       }
 
@@ -1777,7 +1784,7 @@ Aturan wajib:
         document.getElementById('col2Output').value = partsCol2.join(' ');
         titles = generateTitleSuggestions(cleanTitle, extraNotes, seriesName, epSuffix, isShorts);
         document.getElementById('thumbHeaderSub').value = 'BEDAH SUDUT PANDANG';
-        document.getElementById('aiImagePrompt').value = `Cinematic dramatic YouTube thumbnail background illustration about ${extraNotes || cleanTitle}, high contrast volumetric lighting, no text`;
+        document.getElementById('aiImagePrompt').value = `Cinematic dramatic background scenery representing ${extraNotes || cleanTitle}, high contrast volumetric lighting, strictly no people, no characters, no text, no watermark`;
       }
 
       const titleList = document.getElementById('titleList');
@@ -2472,7 +2479,7 @@ Kembalikan HANYA JSON murni dengan struktur persis berikut:
       const height = aspect === '9:16' ? 1344 : 720;
 
       const baseTopic = userPrompt || line1 || currentTopicEnglish;
-      const cleanPrompt = `${baseTopic}, dramatic cinematic YouTube thumbnail background illustration, high contrast lighting, rich colors, clean composition without text or watermarks`;
+      const cleanPrompt = `${baseTopic}, dramatic cinematic YouTube thumbnail background scenery, high contrast lighting, rich colors, strictly no people, no characters, no faces, no text, no watermarks`;
 
       btn.disabled = true;
       btn.innerHTML = '<span>⏳ Membuat Gambar AI...</span>';
