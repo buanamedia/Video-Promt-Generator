@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Video Studio Suite — By Buana Media</title>
+  <title>Video Content Studio — By Buana Media</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -182,14 +182,15 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
     <!-- ===================================================================== -->
-    <!-- TAB 1: PROMPT GENERATOR                                               -->
+    <!-- PROMPT GENERATOR                                                      -->
     <!-- ===================================================================== -->
     <div id="tab-panel-prompt" class="space-y-6">
       <div class="bg-studio-card border border-studio-border rounded-2xl p-5 sm:p-6 shadow-xl">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Tab 1 • Video & SEO Prompt</span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Video & SEO Prompt</span>
             <h2 class="text-base sm:text-lg font-bold text-white mt-1">Generator Prompt Visual, Narasi & Judul YouTube</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Susun prompt gaya visual, instruksi narasi kustom & rekomendasi judul SEO YouTube secara otomatis</p>
           </div>
           <button type="button" id="generateBtn" onclick="generatePromptTab()"
             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold transition shadow-lg shadow-indigo-600/25 cursor-pointer">
@@ -322,14 +323,14 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- TAB 2: SHORT VIDEO HOOK GENERATOR (SCRIPT DARI USER)                  -->
+    <!-- SHORT VIDEO HOOK GENERATOR                                            -->
     <!-- ===================================================================== -->
     <div id="tab-panel-hook" class="hidden space-y-6">
       <div class="bg-studio-card border border-studio-border rounded-2xl p-4 sm:p-5 shadow-xl flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Tab 2 • Short-Form Retention</span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Short-Form Retention</span>
           <h2 class="text-base sm:text-lg font-bold text-white mt-1">Short Video Hook & AI Prompt Generator</h2>
-          <p class="text-xs text-slate-400">Buat hook 3–5 detik pertama & prompt penyempurnaan catatan AI secara instan</p>
+          <p class="text-xs text-slate-400 mt-0.5">Buat hook 3–5 detik pertama & prompt penyempurnaan catatan AI secara instan</p>
         </div>
         <button type="button" onclick="generateHooksAll(true)"
           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold transition shadow-md shadow-indigo-600/25 cursor-pointer">
@@ -406,7 +407,7 @@
           </div>
         </section>
 
-        <!-- RIGHT COLUMN: Hook Variations & Refine AI Prompt (7 cols on lg) -->
+        <!-- RIGHT COLUMN: Hook Variations, Refine AI Prompt & 3 Saran Judul (7 cols on lg) -->
         <section class="lg:col-span-7 flex flex-col gap-6">
           <!-- Step 3: Pilihan Hook 3-5 Detik Pertama -->
           <div class="bg-studio-card border border-studio-border rounded-2xl p-5 shadow-xl">
@@ -458,19 +459,35 @@
               <span id="prompt-status-badge" class="text-slate-400">Siap digunakan</span>
             </div>
           </div>
+
+          <!-- Step 5: 3 Saran Judul Video Pendek -->
+          <div class="bg-studio-card border border-indigo-500/30 rounded-2xl p-5 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center text-xs font-bold">5</span>
+                <div>
+                  <h3 class="text-base font-bold text-white">3 Saran Judul Video Pendek</h3>
+                  <p class="text-xs text-slate-400">Judul click-worthy untuk YouTube Shorts, Reels & TikTok berdasarkan ringkasan materi Anda</p>
+                </div>
+              </div>
+            </div>
+
+            <div id="hook-titles-container" class="flex flex-col gap-2.5"></div>
+          </div>
         </section>
       </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- TAB 3: THUMBNAIL GENERATOR                                            -->
+    <!-- THUMBNAIL GENERATOR                                                   -->
     <!-- ===================================================================== -->
     <div id="tab-panel-thumbnail" class="hidden space-y-6">
       <div class="bg-studio-card border border-studio-border rounded-2xl p-5 shadow-xl">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-studio-border">
           <div>
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/30">Tab 3 • Gemini Image AI + Studio</span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/30">Gemini Image AI + Studio</span>
             <h2 class="text-base sm:text-lg font-bold text-white mt-1">Pembuat Thumbnail YouTube HD (Sesuai Permintaan + Foto Wajah)</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Rancang gambar thumbnail berdaya klik tinggi dengan AI atau gabungkan foto wajah, cahaya tepi & teks judul HD</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <button type="button" id="btnGenThumbAi" onclick="generateAiThumbnailBg()"
@@ -1124,7 +1141,7 @@
     }
 
     // =========================================================================
-    // TAB 1: PROMPT GENERATOR LOGIC
+    // PROMPT GENERATOR LOGIC
     // =========================================================================
     const VISUAL_STYLES = {
       pixar: "3D animated film style inspired by Disney and Pixar, featuring expressive stylized characters with large emotive eyes, soft cinematic lighting, warm vibrant colors, rich textures, and smooth depth of field. Strictly non-photorealistic.",
@@ -1317,7 +1334,7 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
 
     function sendTitleToThumbnailTab(fullTitle) {
       fullGeneratedThumbObj = null;
-      const cleanPart = fullTitle.split('|')[0].trim().toUpperCase();
+      const cleanPart = fullTitle.split('|')[0].replace(/#Shorts/gi, '').trim().toUpperCase();
       const words = cleanPart.split(' ');
       if (words.length <= 3) {
         document.getElementById('thumbLine1').value = cleanPart;
@@ -1328,7 +1345,7 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
         document.getElementById('thumbLine2').value = words.slice(mid).join(' ');
       }
       switchMainTab('thumbnail');
-      showToast('Judul dikirim ke Tab Thumbnail Generator!', 'success');
+      showToast('Judul dikirim ke Thumbnail Generator!', 'success');
     }
 
     async function generatePromptTab() {
@@ -1451,7 +1468,7 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
     }
 
     // =========================================================================
-    // TAB 2: SHORT VIDEO HOOK GENERATOR LOGIC (DARI SCRIPT USER)
+    // SHORT VIDEO HOOK GENERATOR LOGIC
     // =========================================================================
     const HOOK_STYLES = [
       {
@@ -1873,6 +1890,7 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
       hookState.selectedHookIndex = index;
       renderHooks();
       updateRefinePrompt();
+      renderHookTitleSuggestions();
     }
 
     function updateRefinePrompt() {
@@ -1906,6 +1924,64 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
         : 'Menunggu input ringkasan materi';
     }
 
+    function renderHookTitleSuggestions() {
+      const container = document.getElementById('hook-titles-container');
+      if (!container) return;
+
+      const seriesName = document.getElementById('seriesName')?.value.trim() || 'Beda Sudut Pandang';
+      const points = hookState.parsedPoints;
+      const coreSubject = extractCoreSubject(points);
+      const cleanSubject = coreSubject
+        ? toTitleCase(coreSubject.replace(/\.+$/, ''))
+        : 'Fakta Tersembunyi yang Jarang Dibahas';
+
+      let titles = [];
+      if (hookState.selectedStyle === 'historical_mystery') {
+        titles = [
+          `Misteri di Balik ${cleanSubject} yang Jarang Terungkap! | ${seriesName} #Shorts`,
+          `Fakta Tersembunyi Soal ${cleanSubject} — Ternyata Begini Aslinya! #Shorts`,
+          `Detail Penting Tentang ${cleanSubject} yang Sering Terlewat #Shorts`
+        ];
+      } else if (hookState.selectedStyle === 'challenge_question') {
+        titles = [
+          `90% Orang Keliru Soal ${cleanSubject}! Cek Faktanya di Sini #Shorts`,
+          `Benarkah Asumsi Umum Tentang ${cleanSubject}? Ini Penjelasannya #Shorts`,
+          `Pertanyaan Kritis: Bagaimana Fakta Sebenarnya Soal ${cleanSubject}? #Shorts`
+        ];
+      } else if (hookState.selectedStyle === 'time_contrast') {
+        titles = [
+          `Dulu vs Sekarang: Realitas Sebenarnya di Balik ${cleanSubject} #Shorts`,
+          `Garis Waktu Asli ${cleanSubject} yang Berbeda dari Anggapan Modern #Shorts`,
+          `Mengapa Cara Pandang Kita Soal ${cleanSubject} Bisa Keliru? #Shorts`
+        ];
+      } else {
+        titles = [
+          `Banyak yang Keliru! Fakta Sebenarnya Soal ${cleanSubject} #Shorts`,
+          `Stop Salah Paham! Ternyata Begini Penjelasan ${cleanSubject} | ${seriesName} #Shorts`,
+          `Fakta Mengejutkan di Balik ${cleanSubject} yang Jarang Diketahui #Shorts`
+        ];
+      }
+
+      container.innerHTML = titles.map((title, idx) => `
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-studio-bg border border-studio-border px-4 py-3 text-xs sm:text-sm text-slate-100">
+          <div class="flex items-start gap-2.5 flex-1 min-w-[200px]">
+            <span class="w-5 h-5 rounded-md bg-indigo-500/15 text-indigo-300 flex items-center justify-center text-[11px] font-bold shrink-0 mt-0.5">${idx + 1}</span>
+            <span class="leading-snug">${escapeHtml(title)}</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="sendTitleToThumbnailTab(${JSON.stringify(title).replace(/"/g, '&quot;')})"
+              class="px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold transition cursor-pointer">
+              Pakai di Thumbnail
+            </button>
+            <button type="button" onclick="copyTextToClipboard(${JSON.stringify(title).replace(/"/g, '&quot;')}, 'Saran judul berhasil disalin!')"
+              class="px-2.5 py-1.5 rounded-lg bg-studio-surface hover:bg-slate-800 border border-studio-border text-xs font-semibold text-slate-200 transition cursor-pointer">
+              Salin
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
     function copyRefinePrompt() {
       const text = document.getElementById('refine-prompt-output').value;
       copyTextToClipboard(text, 'Prompt Penyempurnaan Catatan AI berhasil disalin!');
@@ -1914,13 +1990,14 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
     function generateHooksAll(notify = false) {
       renderHooks();
       updateRefinePrompt();
+      renderHookTitleSuggestions();
       if (notify) {
-        showToast('Hook & Prompt Penyempurnaan AI diperbarui!', 'success');
+        showToast('Hook, Prompt & 3 Saran Judul diperbarui!', 'success');
       }
     }
 
     // =========================================================================
-    // TAB 3: THUMBNAIL GENERATOR LOGIC
+    // THUMBNAIL GENERATOR LOGIC
     // =========================================================================
     let bgImageObj = null;
     let fullGeneratedThumbObj = null;
