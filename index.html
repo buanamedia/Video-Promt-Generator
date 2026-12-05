@@ -13,8 +13,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Google Identity Services (OAuth 2.0 tanpa Firebase) -->
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
 
   <script>
     tailwind.config = {
@@ -132,21 +130,16 @@
         </div>
       </div>
 
-      <!-- Global Connections (API Key Modal & Google OAuth) -->
+      <!-- Global Actions (API Key Modal & Tombol Dukungan) -->
       <div class="flex items-center gap-2 flex-wrap">
         <button type="button" onclick="openApiModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-studio-surface hover:bg-slate-800 border border-studio-border text-xs sm:text-sm font-semibold text-slate-200 transition cursor-pointer">
           <i data-lucide="key-round" class="w-4 h-4 text-amber-400"></i>
           <span>Pengaturan API Key (<span id="apiKeyCountBadge">0</span>)</span>
         </button>
 
-        <div id="userProfilePill" class="hidden items-center gap-2 bg-emerald-500/15 border border-emerald-500/35 px-3 py-1.5 rounded-xl text-xs text-emerald-300">
-          <span id="userStatusText">✓ Terhubung ke Akun Google</span>
-          <button type="button" onclick="disconnectGoogle()" class="px-2 py-0.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 text-[11px] font-semibold cursor-pointer">Putuskan</button>
-        </div>
-
-        <button type="button" id="btnGoogleConnect" onclick="connectGoogleAccount()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-xs sm:text-sm font-semibold transition cursor-pointer shadow-sm">
-          <svg width="15" height="15" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-          <span>Hubungkan Akun Google</span>
+        <button type="button" id="btnDukungan" onclick="triggerSupportModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white text-xs sm:text-sm font-semibold transition cursor-pointer shadow-md shadow-rose-600/20">
+          <i data-lucide="coffee" class="w-4 h-4 text-amber-200"></i>
+          <span>Dukungan</span>
         </button>
       </div>
     </div>
@@ -711,17 +704,12 @@
     // =========================================================================
     // GLOBAL CONFIG & PERSISTENT BROWSER STORAGE (LocalStorage + IndexedDB)
     // =========================================================================
-    const GOOGLE_CLIENT_ID = "423132568683-j5nhd11sh0ldodt9c3h1u25nu60t4uu6.apps.googleusercontent.com";
-    const GEMINI_OAUTH_SCOPE = "https://www.googleapis.com/auth/generative-language.retriever https://www.googleapis.com/auth/userinfo.email";
     const STORAGE_KEYS_LIST = "bm_gemini_multi_api_keys_v1";
     const IDB_NAME = "bm_video_studio_vault_db";
     const IDB_STORE = "api_keys_store";
     const IDB_RECORD_KEY = "gemini_keys";
     const GEMINI_TEXT_MODEL = "gemini-3.5-flash-lite";
 
-    let tokenClient = null;
-    let googleAccessToken = null;
-    let googleTokenExpiry = 0;
     let apiKeysStore = [];
 
     function openVaultDB() {
@@ -771,6 +759,17 @@
           await navigator.storage.persist();
         }
       } catch (e) {}
+    }
+
+    // =========================================================================
+    // TOMBOL DUKUNGAN (QRIS POPUP TRIGGER)
+    // =========================================================================
+    function triggerSupportModal() {
+      if (typeof window.openQrisModal === 'function') {
+        window.openQrisModal();
+      } else {
+        showToast('Memuat popup dukungan, silakan coba klik kembali...', 'info');
+      }
     }
 
     // =========================================================================
@@ -1147,83 +1146,9 @@
 
       if (totalCount > 0) {
         hint.innerHTML = `<span class="text-emerald-400">✓ Tersimpan permanen ${totalCount} Gemini API Key di browser (${activeCount} terverifikasi aktif • ${GEMINI_TEXT_MODEL}) — rotasi otomatis aktif.</span>`;
-      } else if (hasValidToken()) {
-        hint.innerHTML = `<span class="text-emerald-400">✓ Terhubung ke Akun Google OAuth (${GEMINI_TEXT_MODEL}).</span>`;
       } else {
-        hint.textContent = 'Status Koneksi: Belum ada API Key tersimpan atau Akun Google terhubung.';
+        hint.textContent = 'Status Koneksi: Belum ada API Key tersimpan. Klik "Pengaturan API Key" di atas.';
       }
-    }
-
-    // =========================================================================
-    // GOOGLE IDENTITY SERVICES (OAUTH)
-    // =========================================================================
-    function initGoogleOAuth() {
-      if (!window.google || !google.accounts || !google.accounts.oauth2) {
-        setTimeout(initGoogleOAuth, 400);
-        return;
-      }
-
-      tokenClient = google.accounts.oauth2.initTokenClient({
-        client_id: GOOGLE_CLIENT_ID,
-        scope: GEMINI_OAUTH_SCOPE,
-        callback: async (tokenResponse) => {
-          if (tokenResponse && tokenResponse.access_token) {
-            googleAccessToken = tokenResponse.access_token;
-            googleTokenExpiry = Date.now() + (Number(tokenResponse.expires_in || 3500) * 1000);
-            await fetchGoogleUserEmail();
-            updateConnectionUI(true);
-            showToast('Berhasil terhubung ke Akun Google!', 'success');
-          }
-        }
-      });
-    }
-
-    function connectGoogleAccount() {
-      if (!tokenClient) initGoogleOAuth();
-      tokenClient.requestAccessToken({ prompt: 'consent' });
-    }
-
-    function disconnectGoogle() {
-      if (googleAccessToken && window.google?.accounts?.oauth2) {
-        google.accounts.oauth2.revoke(googleAccessToken, () => {});
-      }
-      googleAccessToken = null;
-      googleTokenExpiry = 0;
-      updateConnectionUI(false);
-    }
-
-    async function fetchGoogleUserEmail() {
-      if (!googleAccessToken) return;
-      try {
-        const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-          headers: { 'Authorization': `Bearer ${googleAccessToken}` }
-        });
-        if (res.ok) {
-          const info = await res.json();
-          if (info.email) {
-            document.getElementById('userStatusText').textContent = `✓ ${info.email}`;
-          }
-        }
-      } catch (e) {}
-    }
-
-    function updateConnectionUI(connected) {
-      const btn = document.getElementById('btnGoogleConnect');
-      const pill = document.getElementById('userProfilePill');
-      if (connected) {
-        btn.classList.add('hidden');
-        pill.classList.remove('hidden');
-        pill.classList.add('inline-flex');
-      } else {
-        btn.classList.remove('hidden');
-        pill.classList.add('hidden');
-        pill.classList.remove('inline-flex');
-      }
-      updateEngineStatusHint();
-    }
-
-    function hasValidToken() {
-      return Boolean(googleAccessToken && Date.now() < googleTokenExpiry);
     }
 
     // =========================================================================
@@ -1340,7 +1265,7 @@
 
     async function tryGeminiTextAnalysis(ytUrl, rawTitle, seriesName, epSuffix, voiceInstruction, durationInstruction, extraNotes) {
       const candidateKeys = getOrderedCandidateKeys(false);
-      if (candidateKeys.length === 0 && !hasValidToken()) return null;
+      if (candidateKeys.length === 0) return null;
 
       const prompt = `Anda adalah asisten kreatif kanal YouTube "Agus Siahaan" untuk seri "${seriesName}".
 Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extraNotes}"), kembalikan JSON murni:
@@ -1391,26 +1316,6 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
             keyItem.statusText = `❌ ${data.error.message}`;
             await saveApiKeysToLocal();
             renderApiKeyList();
-          }
-        } catch (e) {}
-      }
-
-      if (hasValidToken()) {
-        try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TEXT_MODEL}:generateContent`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${googleAccessToken}`
-            },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
-            })
-          });
-          const data = await res.json();
-          if (data.candidates) {
-            return JSON.parse(data.candidates[0].content.parts[0].text);
           }
         } catch (e) {}
       }
@@ -2674,8 +2579,24 @@ Berdasarkan link YouTube (${ytUrl}), judul ("${rawTitle}"), dan catatan ("${extr
       document.getElementById('outline-input').value = '';
       handleOutlineChange();
       renderThumbnail();
-      initGoogleOAuth();
       lucide.createIcons();
+    });
+  </script>
+
+  <!-- 1. Script Modal Popup QRIS (Tanpa Floating Button) -->
+  <script src="https://raw.githack.com/buanamedia/qris/main/qris-popup.js?v=300"></script>
+
+  <!-- 2. Script Banner Firebase Realtime (Wajib type="module") -->
+  <script type="module" src="https://raw.githack.com/buanamedia/qris/main/qris-banner.js?v=300"></script>
+
+  <!-- Pemicu Otomatis Buka Modal di Awal Buka Aplikasi -->
+  <script>
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        if (typeof window.openQrisModal === 'function') {
+          window.openQrisModal();
+        }
+      }, 300);
     });
   </script>
 </body>
